@@ -1,3 +1,99 @@
-html{
-  font-family: 'Space Mono';
+html {
+  --announcement-background: #e6effa;
+  font-family: 'Space Mono', monospace;
+  color: #000;
+  background: #fff;
+}
+::selection {
+  color: #000;
+  background-color: #e8e8e8;
+}
+body {
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.content {
+  width: calc(min(100%, 72ch) - 2rem);
+  margin: 2rem auto 3rem;
+}
+.announcement:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  place-items: center;
+  padding: 0.125rem 1rem;
+  background: var(--announcement-background);
+  font: 0.875rem/1.35 'Space Mono', monospace;
+  text-align: center;
+}
+.announcement :is(a, button), .button {
+  color: inherit;
+  text-decoration: none;
+}
+.announcement button {
+  width: 2.75rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline-offset: -2px;
+  font: 1.5rem/1 'Space Mono', monospace;
+  cursor: pointer;
+}
+header {
+  margin-bottom: 2.5rem;
+}
+header a, .button {
+  display: inline-block;
+  max-width: 100%;
+}
+header img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+h1, h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+h1 {
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
+}
+h1::after {
+  content: ".";
+  color: var(--announcement-background);
+}
+section {
+  margin-top: 2.5rem;
+  scroll-margin-top: 1rem;
+}
+ul, ol {
+  padding-inline-start: 1.7rem;
+}
+li + li {
+  margin-top: 0.5rem;
+}
+.button {
+  box-sizing: border-box;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #000;
+  background-color: #39ff14;
+  text-align: center;
+}
+@media (hover: hover) {
+  .announcement a:hover {
+    color: #243851;
+  }
+  .announcement a, .button {
+    transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  }
+  .button:hover {
+    background-color: #27e80e;
+    box-shadow: 0 2px #000;
+  }
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }

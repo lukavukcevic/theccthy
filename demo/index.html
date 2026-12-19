@@ -477,7 +477,7 @@ progress::-moz-progress-bar {background:var(--accent)}
           <div class="hostname"><h2>accel-otl-01</h2><span class="status"><b class="led"></b>Online</span></div>
           <p>Remote test server</p>
           <dl class="specs">
-            <div><dt data-icon="chip">Compute</dt><dd>AMD RX 9070 XT</dd></div>
+            <div><dt data-icon="chip">Compute</dt><dd>AMD 9070 XT</dd></div>
             <div><dt data-icon="memory">GPU memory</dt><dd>16 GB</dd></div>
             <div><dt data-icon="layers">Inference engine</dt><dd>llama.cpp</dd></div>
             <div><dt data-icon="box">Active model</dt><dd id="model">Qwen4-35B-A3B</dd></div>
@@ -571,7 +571,7 @@ progress::-moz-progress-bar {background:var(--accent)}
     <button class="icon-btn" id="demo-back" title="Previous scene" data-icon="back"></button>
     <button class="icon-btn" id="demo-next" title="Next scene" data-icon="next"></button>
     <span id="demo-time"></span>
-    <progress aria-label="Demo progress" max="52" value="0"></progress>
+    <progress aria-label="Demo progress" max="39" value="0"></progress>
     <span id="chapter"></span>
     <button class="icon-btn" id="demo-stop" title="Exit demo (Esc)" data-icon="x"></button>
   </div>
@@ -1265,6 +1265,7 @@ const player = query('.player');
 const stage = query('.stage');
 const progress = query('.player progress');
 const report = presets[0];
+const typingStart = 4, typingEnd = 6;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 $('duration').textContent = progress.max;
 
@@ -1285,35 +1286,36 @@ function reveal(selector) {
 // Seconds, chapter title, action. A title marks a navigation target.
 const timeline = [
   [0, 'System overview', () => go('overview')],
-  [6, 'Inference', () => {
+  [1.7, '', () => reveal('#metrics')],
+  [typingStart, 'Inference', () => {
     go('inference');
     selectExample(report.id);
     promptBox.value = '';
   }],
-  [8.5, '', () => promptBox.value = exampleText(report)],
-  [9, '', inference],
-  [12, '', () => reveal('#response')],
-  [14, '', () => reveal('#monitor')],
-  [16, 'Performance benchmark', () => {
+  [typingEnd, '', () => promptBox.value = exampleText(report)],
+  [6.3, '', inference],
+  [7, '', () => reveal('#response')],
+  [10.4, '', () => reveal('#monitor')],
+  [12, 'Performance benchmark', () => {
     resetResults();
     go('benchmark');
   }],
-  [17, '', () => benchmark(2500)],
-  [21, '', () => reveal('#bench-metrics')],
-  [27, '', () => reveal('#curve')],
-  [30, '', () => reveal('#results')],
-  [33, 'API access', () => {
+  [12.7, '', () => benchmark(1600)],
+  [14, '', () => reveal('#bench-metrics')],
+  [17.5, '', () => reveal('#curve')],
+  [20.5, '', () => reveal('#results')],
+  [23, 'API access', () => {
     go('api');
     message.value = 'Hello!';
     language.value = 'Python';
     renderCode();
   }],
-  [35, '', api],
-  [36.2, '', () => reveal('#json')],
-  [40, 'Local inference', slate('<h2>Local inference.</h2>')],
-  [42.5, '', slate('<h2>Your data.</h2>')],
-  [45, '', slate('<h2>Your infrastructure.</h2>')],
-  [47, 'The Calculation Company', slate(
+  [24.3, '', api],
+  [25.2, '', () => reveal('#json')],
+  [28, 'Local inference', slate('<h2>Local inference.</h2>')],
+  [30, '', slate('<h2>Your data.</h2>')],
+  [32, '', slate('<h2>Your infrastructure.</h2>')],
+  [34, 'The Calculation Company', slate(
     '<img src="' + query('.brand img').src + '" alt="The Calculation Company">' +
     '<h2>AI infrastructure. Under your control.</h2><p>calculationcompany.com<br>luka@calculationcompany.com</p>')]
 ];
@@ -1368,7 +1370,10 @@ function advance(target) {
   }
   tick((target - time) * 1000);
   time = target;
-  if (time >= 6 && time < 8.5) promptBox.value = report.prompt.slice(0, Math.floor((time - 6) * 50));
+  if (time >= typingStart && time < typingEnd) {
+    const fraction = (time - typingStart) / (typingEnd - typingStart);
+    promptBox.value = report.prompt.slice(0, Math.floor(report.prompt.length * fraction));
+  }
   progress.value = time;
   $('demo-time').textContent = '00:' + String(Math.floor(time)).padStart(2, '0') + ' / 00:' + progress.max;
   stage.classList.toggle('fade', time >= progress.max - .65);

@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>T3C | The Calculation Company</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --paper:#fff; --ink:#0a0b0c; --muted:#56606b; --pale:#f6f7f8;
+  --line:#d6dade; --blue:#e6effa;
+  --accent:#39ff14; --active:#139600;
+  --chart-fill:var(--blue); --chart-line:#101214;
+  --border:1px solid #afb5ba; --divider:1px solid var(--line);
+
+  font:14px/1.55 'Space Mono',monospace;
+  color:var(--ink); background:var(--paper); color-scheme:only light;
+  -webkit-font-smoothing:antialiased; scrollbar-gutter:stable both-edges;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+::selection {color:#000;background:var(--blue)}
+:focus-visible {outline:2px solid var(--ink);outline-offset:3px}
+body,h1,h2,p,dl,dd,pre {margin:0}
+body {min-height:100vh;display:flex;flex-direction:column}
+main {flex-grow:1}
+a,button,input,select,textarea,pre {color:inherit;font:inherit;letter-spacing:inherit}
+a {text-decoration:none}
+a,button,select {-webkit-tap-highlight-color:transparent}
+h1,h2,.brand {line-height:1.25;font-weight:700;letter-spacing:-.045em}
+h1 {font-size:clamp(29px,2.6vw,37px)}
+h1:focus {outline:none}
+h2 {font-size:21px}
+.muted,.note,.sim,.axis,footer,.metric small {color:var(--muted)}
+.muted,#http-status,label {font-size:13px}
+.note {font-size:12px}
+.success {color:var(--active);font-weight:700}
+
+/* Layout */
+.wrap {width:min(89%,1312px);margin-inline:auto}
+.row,.section-title,.pagetitle,.control-bar,.top,footer {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.inline,.actions,nav,.brand,nav a,.hostname,.status,.segmented,.select-box,.choose,.endpoint,dt {
+  display:flex;align-items:center;
+}
+.inline,.actions,dt {gap:9px}
+.split {display:grid;grid-template-columns:1.14fr 1fr;gap:22px}
+.panel,.metric,.control-bar {border:var(--border);min-width:0}
+.panel,.control-bar {padding:23px 25px}
+.split h2,.control-bar h2 {font-size:19px}
+.pagetitle {margin:33px 0 23px}
+.section-title {margin:30px 0 14px;min-height:35px}
+.page {animation:arrive .24s ease-out}
+@keyframes arrive {from{opacity:.5;transform:translateY(3px)}}
+footer {font-size:12px;border-top:var(--divider);margin-top:40px;padding:20px 0 28px}
+
+/* Controls */
+button,input,select,textarea {border-radius:0}
+button,select {cursor:pointer;border:var(--border);background:#fff}
+button {
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:0 15px;gap:9px;white-space:nowrap;font-size:13px;
+  transition:background .15s,border-color .15s,box-shadow .15s;
+}
+button:disabled {opacity:.46;cursor:default}
+.primary {color:#000;background:var(--accent);border-color:#090909;font-weight:700;min-height:41px}
+.plain,.icon-btn {background:none;border:0;padding:0}
+.plain {min-height:32px}
+.more {gap:8px}
+.icon-btn {width:34px;height:35px}
+.square {padding:0;width:35px;height:35px}
+.icon {width:18px;aspect-ratio:1;flex-shrink:0;vertical-align:middle}
+.icon-btn .icon {width:20px}
+.primary .icon,.sim .icon {width:16px}
+.primary .icon {stroke-width:2}
+.select-box {position:relative;height:35px}
+.select-box .icon {position:absolute;right:10px;width:16px;pointer-events:none}
+.select-box .icon:first-child {left:12px}
+select {appearance:none;height:100%;font-size:13px;padding:0 35px 0 12px}
+#range {padding-left:36px}
+@media (hover:hover) {
+  button:enabled:hover,select:hover {border-color:var(--ink)}
+  .primary:hover {background:#27e80e;box-shadow:0 2px #000}
+  .plain:enabled:hover {color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+  .icon-btn:enabled:hover,.square:hover {background:var(--blue)}
+}
+
+/* Navigation */
+.mast {border-bottom:var(--divider)}
+.top {height:84px;gap:18px}
+.brand {--spacing:20px;gap:var(--spacing);font-size:18px;line-height:1.4;white-space:nowrap}
+.brand span {padding-left:var(--spacing);border-left:var(--border)}
+.brand img {height:auto}
+nav {align-self:stretch;gap:clamp(18px,2.45vw,38px)}
+nav a {height:100%;color:var(--muted)}
+nav a[aria-current],nav a:hover {font-weight:700;color:var(--ink)}
+
+/* System overview */
+.machine {position:relative;display:flex;background:var(--blue);border:1px solid;overflow:hidden}
+.system {z-index:1;width:74%;padding:26px 0 28px 30px}
+.hostname {gap:16px}
+.hostname h2 {font-size:clamp(23px,2vw,28px);letter-spacing:-.04em}
+.system p {margin-top:4px;color:var(--muted)}
+.status {font-size:12px;line-height:1.5;gap:7px;background:#fff;border:var(--border);padding:3px 10px}
+.led {width:9px;aspect-ratio:1;background:#2ce811;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #13741450}
+.specs {margin-top:30px;display:grid;grid-template-columns:1.12fr .9fr 1.24fr 1fr}
+.specs div+div {border-left:var(--divider);padding-left:clamp(18px,2.2vw,36px)}
+.specs dt {color:var(--muted);font-size:13px;gap:8px}
+.specs .icon {color:var(--ink);width:17px}
+dd {font-weight:700;font-size:16px;margin-top:6px;letter-spacing:-.03em}
+.drawing {width:31%;position:absolute;inset:0 0 0 auto;pointer-events:none}
+.drawing::before {
+  content:"";position:absolute;inset:0;opacity:.8;
+  background:radial-gradient(var(--line) .8px,transparent 1px) 0 0/12px 12px;
+  mask-image:linear-gradient(90deg,transparent,#000 40%);
+}
+.drawing img {height:100%;width:100%;object-fit:contain;position:absolute}
+
+/* Live metrics */
+.charts {display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric {padding:18px 19px 14px}
+.metric dd {font-size:30px;line-height:1.4;letter-spacing:-.05em;margin-bottom:12px}
+.metric small {font-size:14px;font-weight:400;margin-left:7px;letter-spacing:-.025em}
+.plot {position:relative;touch-action:pan-y}
+.plot svg {height:80px;width:100%;display:block;overflow:visible}
+.axis {display:flex;justify-content:space-between;font-size:11px;margin-top:8px}
+.plot output,.cursor {position:absolute;pointer-events:none}
+.plot output {top:-22px;padding:3px 7px;font-size:11px;white-space:nowrap;z-index:2}
+.cursor {top:0;bottom:0;border-left:1px dashed var(--muted)}
+.monitor {display:flex;flex-direction:column;min-width:0;gap:15px}
+.monitor .row {height:36px}
+.monitor .charts {grid-template-columns:repeat(2,minmax(0,1fr));flex:1}
+.monitor .metric {display:flex;flex-direction:column}
+.monitor .plot {flex:1;min-height:84px}
+.monitor .plot svg {height:100%;position:absolute}
+
+/* Inputs and responses */
+textarea,input,.output {border:var(--divider);width:100%;display:block}
+textarea,input {line-height:1.65;background:var(--pale)}
+textarea {resize:vertical;min-height:132px;margin:14px 0 16px;height:193px;padding:14px}
+input {margin:8px 0 20px;padding:9px 12px}
+.wrap-actions {flex-wrap:wrap}
+.wrap-actions .actions {gap:19px}
+.output-title {margin:20px 0 12px;padding-top:15px;border-top:var(--divider)}
+.output,.codebox pre {white-space:pre-wrap;overflow-wrap:anywhere}
+.output {overflow:auto;font-size:13px}
+#response {height:236px;line-height:1.43;padding:12px 14px}
+#json {flex:1 1 auto;height:232px;line-height:1.4;margin-top:15px;padding:11px 13px}
+.output:empty:not(.streaming)::before {content:attr(data-placeholder);color:var(--muted)}
+.streaming::after {
+  content:"";display:inline-block;width:7px;height:1.1em;
+  background:var(--active);vertical-align:middle;animation:blink .8s steps(1,end) infinite;
+}
+@keyframes blink {50%{opacity:0}}
+#token-stats,#bench-status {margin-top:14px;min-height:19px}
+
+/* Benchmark */
+.control-bar {background:var(--blue);margin-bottom:20px}
+.choose {gap:24px}
+.segmented button {min-height:39px;font-size:14px;padding:0 14px;min-width:48px;margin-left:-1px}
+.segmented [aria-pressed=true] {color:#fff;background:var(--ink);border-color:var(--ink);z-index:1}
+.segmented .current {background:var(--accent);border-color:#000;color:#000;z-index:2}
+.result-panels {margin-top:22px;grid-template-columns:1fr 1fr}
+#curve {height:240px;margin-top:22px}
+#results {margin-top:18px}
+table {border-collapse:collapse;table-layout:fixed;width:100%;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td {padding:10px 8px;text-align:right;line-height:1.5}
+th {font-size:12px;font-weight:400;color:var(--muted);background:var(--pale)}
+td {border-top:var(--divider)}
+th:first-child,td:first-child {text-align:left;color:var(--ink)}
+.latest {background:var(--blue)}
+
+/* API */
+.api-response {display:flex;flex-direction:column}
+.endpoint {gap:12px;margin:16px 0 24px}
+.endpoint b {background:var(--blue);padding:4px 10px;border:var(--divider);font-size:12px}
+.codebox {
+  position:relative;background:#101114;color:#f9fafb;padding:22px 16px;
+  font-size:13px;line-height:1.75;margin-bottom:18px;overflow:auto;
+}
+.codebox pre {padding-right:20px}
+.codebox .icon-btn {position:absolute;right:7px;top:7px}
+.codebox .icon-btn:hover {background:#303036}
+.string {color:#95edac}
+.keyword {color:var(--blue)}
+
+/* Messages */
+dialog {background:#fff;color:inherit;padding:24px 26px;border:1px solid;width:min(530px,93vw);max-height:86dvh}
+dialog::backdrop {background:#12151b65}
+dialog .row {margin-bottom:15px}
+dialog p+p {margin-top:12px}
+#toast,.plot output {transform:translateX(-50%);background:var(--ink);color:#fff}
+#toast {position:fixed;bottom:20px;left:50%;padding:10px 17px;z-index:6;text-align:center;font-size:13px}
+#toast:empty {display:none}
+
+/* Smaller desktops and tablets */
+@media (max-width:1210px) {
+  .wrap {width:92%}
+  .brand {font-size:17px;--spacing:14px}
+  .brand img {width:114px}
+  nav {gap:21px}
+  nav a {font-size:13px}
+  .specs div+div {padding-left:18px}
+  .system {padding-left:24px;width:75%}
+  .drawing {width:29%}
+  .metric {padding:17px 15px 14px}
+  .top,.charts {gap:12px}
+  .panel,.control-bar {padding:20px}
+  .split {gap:16px}
+  .specs dt {font-size:12px;gap:6px}
+  .specs dd {font-size:15px}
+}
+@media (max-width:1050px) {
+  .brand {font-size:16px;--spacing:10px}
+  .brand img {width:100px}
+  nav {gap:16px}
+  #play {padding-inline:11px}
+  .system {width:77%;padding:20px}
+  .specs {margin-top:22px}
+  .specs div+div {padding-left:13px}
+  .drawing {width:26%}
+  .metric dt,.metric small {font-size:13px}
+  .metric dt {gap:7px}
+  .metric dd {font-size:26px}
+  .panel,.control-bar {padding:17px}
+  .monitor .metric {padding-inline:12px}
+  .choose {gap:14px}
+  .segmented button {padding-inline:11px;min-width:43px}
+}
+@media (min-width:901px) and (max-height:1020px) {
+  .top,.plot svg {height:68px}
+  .brand img {width:115px}
+  .pagetitle {margin:21px 0 17px}
+  h1 {font-size:30px}
+  .section-title {margin:20px 0 12px}
+  .metric {padding-block:14px 10px}
+  .metric dd {margin:4px 0 9px}
+  .specs {margin-top:22px}
+  .system {padding-block:20px 22px}
+  .control-bar {padding-block:14px;margin-bottom:14px}
+  .result-panels {margin-top:14px}
+  .panel {padding-block:16px}
+  #curve {height:205px;margin-top:16px}
+  #results {margin-top:12px}
+  td,th {padding-block:7px}
+  .output-title {margin:14px 0 9px;padding-top:9px}
+  textarea {font-size:13px;line-height:1.5;height:165px;margin:12px 0}
+  #response {height:225px;line-height:1.4;padding-block:10px}
+  #token-stats {margin-top:10px}
+  .codebox {font-size:12px;line-height:1.6;padding-block:14px;margin-bottom:13px}
+  #json {height:204px;font-size:12px;line-height:1.33}
+  .endpoint {margin:12px 0}
+  input {margin:6px 0 14px}
+}
+@media (min-width:951px) and (max-width:1210px) {
+  #json {font-size:12px}
+}
+@media (max-width:950px) {
+  :root {scrollbar-gutter:auto}
+  .brand img {width:100px}
+  .top {display:grid;grid-template-columns:1fr auto;height:auto;row-gap:0;padding-top:15px}
+  .brand {--spacing:16px;font-size:17px}
+  nav {grid-row:2;grid-column:1/-1;justify-content:space-between;padding-top:7px;height:60px}
+  .specs {grid-template-columns:1fr 1fr;gap:15px 28px}
+  .system {width:65%}
+  .specs div+div {border:0;padding:0}
+  .specs dd {margin-top:2px}
+  .drawing {width:40%}
+  .charts {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .split {grid-template-columns:100%;gap:22px}
+  .monitor {gap:10px}
+  .monitor .plot {min-height:105px}
+  .pagetitle {margin:25px 0 20px}
+  .section-title {margin:23px 0 13px}
+  .panel {padding:21px}
+  .control-bar h2 {font-size:16px}
+  .segmented button {min-width:36px;padding-inline:9px}
+  #json {height:auto;min-height:155px}
+}
+
+/* Phones */
+@media (max-width:740px) {
+  .wrap {width:calc(100% - 36px)}
+  .brand {--spacing:12px;font-size:16px}
+  h1 {font-size:26px}
+  h2 {font-size:19px}
+  .control-bar {flex-wrap:wrap}
+  .choose {flex-direction:column;align-items:flex-start}
+  .control-bar .primary {align-self:flex-end}
+  .hostname {gap:10px}
+  .hostname h2 {font-size:21px}
+  .system {width:73%;padding:18px}
+  .drawing {right:-3%;width:36%}
+  .specs {gap:15px}
+  .specs dd {font-size:14px}
+  .metric {padding:14px}
+  .sim {font-size:12px}
+}
+@media (max-width:590px) {
+  .wrap {width:calc(100% - 32px)}
+  .top {gap:2px;padding-top:13px}
+  .brand img {width:101px}
+  .brand span {display:none}
+  nav {gap:4px;height:54px}
+  nav a,.metric dt,.endpoint,.codebox {font-size:12px}
+  #play {min-height:35px}
+  .pagetitle {margin:20px 0 16px;display:grid;gap:3px;justify-items:start}
+  .sim {min-height:24px;gap:6px}
+  .sim .icon {width:14px}
+  h1 {font-size:clamp(23px,5vw,27px)}
+  h2 {font-size:18px}
+  .system {width:100%;padding:17px 16px}
+  .system p {font-size:12px;margin-top:5px}
+  .hostname {gap:8px;flex-wrap:wrap;max-width:64%}
+  .hostname h2 {font-size:18px}
+  .status {font-size:11px;gap:5px;padding:1px 6px}
+  .led {width:7px}
+  .drawing {height:85px;top:1px;width:40%;right:-1.6%}
+  .specs {margin-top:21px;padding-top:15px;border-top:var(--divider);gap:14px 11px}
+  .specs dt {font-size:11px;gap:5px}
+  dt .icon,.specs .icon {width:15px}
+  .specs dd {font-size:13px}
+  .section-title {margin:18px 0 10px}
+  .actions,.metric dt {gap:6px}
+  .square,.select-box {height:33px}
+  .square {width:33px}
+  select {padding:0 29px 0 8px;font-size:12px}
+  .select-box .icon {right:8px;width:14px}
+  .select-box .icon:first-child {left:9px}
+  #range {padding-left:30px}
+  .charts {gap:10px}
+  .metric,.monitor .metric {padding:12px 11px 10px}
+  .metric dd {font-size:23px;margin:5px 0 9px}
+  .metric small {font-size:11px;margin-left:5px}
+  .monitor .plot,.plot svg {height:60px;min-height:60px}
+  .axis {font-size:10px;margin-top:5px}
+  .panel,.control-bar,dialog {padding:14px}
+  .split h2,.control-bar h2 {font-size:17px}
+  .panel .row {gap:8px}
+  .choose,.segmented,.control-bar .primary {width:100%}
+  .segmented button {flex:1;padding-inline:7px}
+  .wrap-actions .actions {gap:12px;margin-left:auto}
+  .wrap-actions .inline,.monitor .muted {font-size:12px;gap:5px}
+  .primary {font-size:12px;gap:6px;padding-inline:11px}
+  textarea {height:192px;padding:10px;font-size:13px}
+  #response {height:auto;min-height:132px}
+  .output {font-size:12px}
+  #curve {height:214px}
+  td,th {padding:8px 4px;font-size:12px}
+  footer {margin-top:24px;font-size:10px;flex-wrap:wrap}
+}
+@media (max-width:465px) {
+  #bench-metrics dt .icon {display:none}
+}
+@media (max-width:400px) {
+  .wrap {width:calc(100% - 24px)}
+  .metric dt {gap:4px;font-size:11px}
+  .metric dd {font-size:21px}
+  .specs .icon,.wrap-actions .inline {display:none}
+  .hostname {max-width:68%;gap:6px}
+  .hostname h2 {font-size:16px}
+  .panel,.control-bar {padding:12px}
+}
+@media (max-width:360px) {
+  .brand img {width:86px}
+  #play {padding-inline:8px}
+  dt .icon,#range+.icon {display:none}
+  #range {padding:0 7px 0 26px}
+  .status {padding-inline:3px}
+  .specs dd {font-size:12px}
+  .specs dt {font-size:10px}
+}
+
+/* Demo */
+.presenting {padding-bottom:52px}
+.presenting .mast,.presenting main {zoom:var(--demo-zoom,1)}
+.presenting #bench-status {min-height:20px}
+.presenting #play,.presenting footer {display:none}
+.presenting .primary {opacity:1}
+.presenting :is(input,select,textarea,.segmented button) {
+  color:var(--ink);opacity:1;-webkit-text-fill-color:currentColor;
+}
+.presenting .segmented [aria-pressed=true] {color:#fff}
+.presenting .segmented .current {color:#000}
+body:has(.stage:not([hidden])) {overflow:hidden;padding:0;background:#050506}
+.stage {
+  position:fixed;inset:0;z-index:7;background:#050506;color:#fff;
+  display:grid;place-items:center;text-align:center;padding:20px 3vw;
+}
+/* Scale each line to fit. Only the explicit break between contact details remains. */
+.slate {white-space:nowrap;animation:slate .8s both ease-out}
+.slate h2 {font-size:min(6.4vw,clamp(52px,4.7vw,76px));letter-spacing:normal}
+.slate h2:only-child {font-size:min(7.4vw,clamp(52px,4.7vw,76px))}
+.slate p {font-size:min(5.4vw,clamp(24px,2vw,32px));color:#d0d1d6;margin-top:20px}
+.slate small {color:#a1a1aa;display:block;margin-top:36px;font-size:15px}
+.slate img {width:clamp(152px,19vw,330px);filter:invert(1);margin-bottom:48px}
+.slate img+h2 {font-size:min(3.95vw,clamp(38px,3.2vw,52px))}
+.slate img~p {font-size:min(3.65vw,clamp(20px,1.45vw,22px))}
+@media (max-height:480px) {
+  .stage {padding-block:8px 76px}
+  .slate img {margin-bottom:12px}
+  .slate p,.slate small {margin-top:12px}
+}
+@keyframes slate {from{opacity:0;transform:translateY(6px)}}
+.stage::after {content:"";position:absolute;inset:0;background:inherit;opacity:0;transition:opacity .6s}
+.stage.fade::after {opacity:1}
+.player {
+  position:fixed;z-index:10;bottom:18px;left:50%;transform:translateX(-50%);width:min(720px,96vw);
+  display:flex;align-items:center;gap:8px;padding:7px 10px;white-space:nowrap;font-size:12px;
+  color:#fafafa;background:#131417;border:1px solid #515258;transition:opacity .25s;
+}
+.player .icon-btn {flex-shrink:0}
+.player .icon-btn:enabled:hover {background:#303135}
+.player button:focus-visible {outline-color:#fff;outline-offset:0}
+progress {flex:1;min-width:22px;height:4px;background:#393d43;border:0;accent-color:var(--accent);margin:0 8px}
+progress::-webkit-progress-bar {background:#393d43}
+progress::-webkit-progress-value {background:var(--accent)}
+progress::-moz-progress-bar {background:var(--accent)}
+.player.away:not(:hover,:focus-within) {opacity:0;pointer-events:none}
+
+@media (max-width:700px) {
+  .player {padding:6px;gap:3px}
+  #chapter {display:none}
+}
+@media (min-width:1200px) and (min-height:880px) {
+  .presenting .system {padding-block:34px}
+  .presenting #metrics .plot svg {height:115px}
+  .presenting .section-title {margin-top:44px}
+}
+@media (min-width:951px) {
+  :root {scrollbar-gutter:auto}
+  textarea {resize:none}
+  .codebox {height:345px}
+}
+@media (min-width:951px) and (max-height:1020px) {
+  footer {margin-top:16px;padding:10px 0 12px}
+  .codebox {height:clamp(260px,100dvh - 460px,300px)}
+  textarea {height:clamp(132px,50dvh - 230px,165px)}
+  #response {height:clamp(150px,50dvh - 210px,225px)}
+}
+@media (min-width:951px) and (max-height:830px) {
+  .pagetitle {margin:12px 0}
+  .top {height:62px}
+  .metric,.control-bar {padding-block:10px}
+  .metric dd {font-size:26px;margin-block:2px}
+  #bench-metrics .plot svg {height:clamp(54px,50dvh - 306px,68px)}
+  .result-panels .panel {padding-block:12px}
+  td,th {padding-block:clamp(4px,5dvh - 32px,7px)}
+  #curve {height:194px}
+  .monitor .plot {min-height:60px}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important}
+}
+  </style>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap top">
+      <a class="brand" href="#overview"><img src="../assets/drawing1.svg" alt="The Calculation Company" width="135" height="42"><span>T3C</span></a>
+      <nav aria-label="T3C">
+        <a href="#overview">OVERVIEW</a>
+        <a href="#inference">INFERENCE</a>
+        <a href="#benchmark">BENCHMARK</a>
+        <a href="#api">API</a>
+      </nav>
+      <button class="primary" id="play" data-icon="play">Play demo</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="pagetitle">
+      <h1 tabindex="-1">System overview</h1>
+      <button class="plain sim" id="simulation" aria-haspopup="dialog">Simulation mode<i data-icon="info"></i></button>
+    </div>
+    <section id="overview" class="page" aria-label="System overview">
+      <div class="machine">
+        <div class="system">
+          <div class="hostname"><h2>accel-otl-01</h2><span class="status"><b class="led"></b>Online</span></div>
+          <p>Remote test server</p>
+          <dl class="specs">
+            <div><dt data-icon="chip">Compute</dt><dd>AMD RX 9070 XT</dd></div>
+            <div><dt data-icon="memory">GPU memory</dt><dd>16 GB</dd></div>
+            <div><dt data-icon="layers">Inference engine</dt><dd>llama.cpp</dd></div>
+            <div><dt data-icon="box">Active model</dt><dd id="model">Qwen4-35B-A3B</dd></div>
+          </dl>
+        </div>
+        <div class="drawing" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMjIwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyMCIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+CiAgICA8cGF0dGVybiBpZD0ic2hhZGUiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHdpZHRoPSIzIiBoZWlnaHQ9IjMiPgogICAgICA8cmVjdCB3aWR0aD0iMyIgaGVpZ2h0PSIzIiBmaWxsPSIjYmFjZGUxIi8+PHBhdGggZD0iTTAgMHYzIiBzdHJva2U9IiM1MjYxNzYiIHN0cm9rZS13aWR0aD0iLjciLz4KICAgIDwvcGF0dGVybj4KICAgIDxwYXR0ZXJuIGlkPSJncmlsbGUiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgogICAgICA8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjMTAxNDE5Ii8+CiAgICAgIDxwYXRoIGQ9Ik0xIDFoMW0xIDJoMSIgc3Ryb2tlPSIjZGVlYmY3IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPC9wYXR0ZXJuPgogICAgPHBhdHRlcm4gaWQ9InZlbnQiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgogICAgICA8cGF0aCBkPSJNMSAwdjQiIHN0cm9rZT0iIzExMTgyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8L3BhdHRlcm4+CiAgICA8cGF0dGVybiBpZD0ic2hhZG93IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB3aWR0aD0iMyIgaGVpZ2h0PSIzIj4KICAgICAgPHBhdGggZD0iTTAgMHYzIiBzdHJva2U9IiMwYzE1MjIiIHN0cm9rZS13aWR0aD0iLjgiLz4KICAgIDwvcGF0dGVybj4KICAgIDxnIGlkPSJkcml2ZSI+CiAgICAgIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxNiIgcng9IjEiIGZpbGw9IiMwYTBmMTMiLz4KICAgICAgPHBhdGggZD0iTTMgM2gxMk0zIDVoMTJNMyA3aDEyTTMgOWgxMk0zIDExaDEyIiBzdHJva2Utd2lkdGg9Ii42IiBzdHJva2U9IiNhZGJkY2MiLz4KICAgICAgPHBhdGggZD0iTTQgMTRoMyIgc3Ryb2tlPSIjMzlmZjE0IiBzdHJva2Utd2lkdGg9IjEuNSIvPgogICAgPC9nPgogICAgPGcgaWQ9InJhY2siIHN0cm9rZT0iIzA4MGUxNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjQiPgogICAgICA8cGF0aCBkPSJNMCAyNGwxNTggNDcgMTEwLTU1djdMMTU4IDc4IDAgMzF6IiBmaWxsPSIjMGIwZjEzIi8+CiAgICAgIDxwYXRoIGQ9Ik0wIDBsMTEwLTU1TDI2OC04IDE1OCA0N3oiIGZpbGw9IiNmN2ZiZmYiLz4KICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMSAuMjk3NDcgMCAxIDAgMCkiPgogICAgICAgIDxyZWN0IHdpZHRoPSIxNTgiIGhlaWdodD0iMjYiIGZpbGw9IiNmOGZjZmYiLz4KICAgICAgICA8cGF0aCBkPSJNOSAwdjI2TTE0OSAwdjI2TTEuOCAyMy42aDE0NSIgc3Ryb2tlLXdpZHRoPSIuOCIvPgogICAgICAgIDxnIHN0cm9rZS13aWR0aD0iLjg1IiBmaWxsPSIjZDZlNGY0Ij4KICAgICAgICAgIDxjaXJjbGUgY3g9IjQuNSIgY3k9IjUiIHI9IjEuNSIvPjxjaXJjbGUgY3g9IjQuNSIgY3k9IjIxIiByPSIxLjUiLz4KICAgICAgICAgIDxjaXJjbGUgY3g9IjE1My41IiBjeT0iNSIgcj0iMS41Ii8+PGNpcmNsZSBjeD0iMTUzLjUiIGN5PSIyMSIgcj0iMS41Ii8+CiAgICAgICAgICA8dXNlIGhyZWY9IiNkcml2ZSIgeD0iMTMiIHk9IjQuNSIvPjx1c2UgaHJlZj0iI2RyaXZlIiB4PSIzMyIgeT0iNC41Ii8+PHVzZSBocmVmPSIjZHJpdmUiIHg9IjUzIiB5PSI0LjUiLz4KICAgICAgICAgIDxyZWN0IHg9Ijc1IiB5PSI0LjUiIHdpZHRoPSI0MyIgaGVpZ2h0PSIxNiIgZmlsbD0idXJsKCNncmlsbGUpIi8+CiAgICAgICAgICA8cGF0aCBkPSJNMTI2IDZoOXY0aC05em0wIDloOXY0aC05eiIgZmlsbD0iIzE1MWIyMCIvPgogICAgICAgICAgPGNpcmNsZSBjeD0iMTQyIiBjeT0iOCIgcj0iMyIgZmlsbD0iIzM5ZmYxNCIvPgogICAgICAgICAgPHBhdGggZD0iTTE0MCAxNWg0bS00IDNoNCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KICAgICAgICA8L2c+CiAgICAgIDwvZz4KICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMSAtLjUgMCAxIDE1OCA0NykiPgogICAgICAgIDxyZWN0IHdpZHRoPSIxMTAiIGhlaWdodD0iMjYiIGZpbGw9InVybCgjc2hhZGUpIi8+CiAgICAgICAgPHJlY3QgeD0iMTIiIHk9IjYiIHdpZHRoPSI1NCIgaGVpZ2h0PSIxMyIgc3Ryb2tlPSJub25lIiBmaWxsPSJ1cmwoI3ZlbnQpIi8+CiAgICAgICAgPHBhdGggZD0iTTUgNHYybTAgMTR2Mm05OS0xOHYybTAgMTR2Mm0tMjgtMTBoMThtLTE4IDNoMTgiLz4KICAgICAgICA8cGF0aCBkPSJNMCAxaDEwOSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgIDwvZz4KICAgIDwvZz4KICAgIDxwYXRoIGlkPSJyZWciIGQ9Ik0tNCAwaDhNMC00djgiLz4KICA8L2RlZnM+CiAgPGcgc3Ryb2tlPSIjNjE3OTkwIiBzdHJva2Utd2lkdGg9Ii43NSI+CiAgICA8cGF0aCBkPSJNLTUgNDlMNDMwIDE3OE0tMjAgMTE5bDQwMCAxMTlNLTQgMTkwTDM5NS05TTgxIDI0MEwzOTUgODNNMzUgN2w0MDAgMTE5IiBzdHJva2UtZGFzaGFycmF5PSI0IDUiLz4KICAgIDxwYXRoIGQ9Ik00NyA1OXYxMDVtMjg0LTEzMHYxMDlNMjA5IDEwMHYxMTUiIHN0cm9rZS1kYXNoYXJyYXk9IjIgNCIvPgogICAgPHVzZSBocmVmPSIjcmVnIiB4PSI0NyIgeT0iNjQiLz48dXNlIGhyZWY9IiNyZWciIHg9IjQ3IiB5PSIxNDAiLz48dXNlIGhyZWY9IiNyZWciIHg9IjMzMSIgeT0iMTI1Ii8+PHVzZSBocmVmPSIjcmVnIiB4PSIzMzEiIHk9IjQ0Ii8+PHVzZSBocmVmPSIjcmVnIiB4PSIyMDkiIHk9IjIwNiIvPgogIDwvZz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MSA2NikiPgogICAgPHBhdGggZD0iTS02IDk4bDE2NiA1MCAxMjAtNjAtMTY1LTQ5eiIgZmlsbD0idXJsKCNzaGFkb3cpIi8+CiAgICA8dXNlIGhyZWY9IiNyYWNrIiB5PSI2MiIvPjx1c2UgaHJlZj0iI3JhY2siIHk9IjMxIi8+PHVzZSBocmVmPSIjcmFjayIvPgogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMSAuMjk3NDcgMSAtLjUgMCAwKSIgc3Ryb2tlPSIjMDkwZjE2IiBzdHJva2Utd2lkdGg9IjEiPgogICAgICA8cGF0aCBkPSJNMCAxMGgxNThNMCAxMDNoMTU4TTcgMTB2OTNtMTQ0IDBWMTAiLz4KICAgICAgPHBhdGggZD0iTTE5IDIwaDEyMHY3M0gxOXoiIHN0cm9rZS13aWR0aD0iLjYiLz4KICAgICAgPHBhdGggZD0iTTI2IDI0djI5bTMtMjl2MjltMy0yOXYyOW0zLTI5djI5bTMtMjl2MjltMy0yOXYyOW0zLTI5djI5bTMtMjl2MjltMy0yOXYyOW0zLTI5djI5bTMtMjl2MjltMy0yOXYyOU05OSA2MHYyOW0zLTI5djI5bTMtMjl2MjltMy0yOXYyOW0zLTI5djI5bTMtMjl2MjltMy0yOXYyOW0zLTI5djI5bTMtMjl2MjltMy0yOXYyOW0zLTI5djI5bTMtMjl2MjkiIHN0cm9rZS13aWR0aD0iMS42Ii8+CiAgICAgIDxwYXRoIGQ9Ik02NiA1N2gyNm0tMTMtMTN2MjYiIHN0cm9rZS13aWR0aD0iNiIvPgogICAgICA8cGF0aCBkPSJNOSA1aDNtMTM0IDBoM005IDEwN2gzbTEzNCAwaDMiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4K" alt=""></div>
+      </div>
+      <div class="section-title">
+        <h2 class="metrics-title">Live metrics</h2>
+        <div class="actions">
+          <div class="select-box"><i data-icon="clock"></i><select aria-label="Metrics time range" id="range"><option value="60">Last 60s</option><option value="300">Last 5m</option><option value="900">Last 15m</option></select><i data-icon="down"></i></div>
+          <button class="square" id="pause" title="Pause metrics" data-icon="pause"></button>
+        </div>
+      </div>
+      <div id="metrics" class="charts"></div>
+    </section>
+    <section id="inference" class="page" aria-label="Inference" hidden>
+      <div class="split">
+        <div class="panel">
+          <div class="row"><h2>Prompt</h2><div class="select-box"><select id="example" aria-label="Prompt example"></select><i data-icon="down"></i></div></div>
+          <textarea id="prompt" aria-label="Message and context" rows="7" spellcheck="false" placeholder="Enter a prompt…" maxlength="12000"></textarea>
+          <div class="row wrap-actions"><span class="muted inline" data-icon="box" id="infer-model"></span>
+            <div class="actions"><button class="plain" id="clear">Clear</button><button id="infer" class="primary" data-icon="play">Run inference</button></div>
+          </div>
+          <div class="row output-title"><h2>Response</h2><button id="copy-output" class="icon-btn" title="Copy response" disabled data-icon="copy"></button></div>
+          <div class="output" id="response" data-placeholder="Run inference to see the model response." tabindex="0"></div>
+          <div id="token-stats" class="note" role="status"></div>
+        </div>
+        <aside class="monitor" aria-label="Inference metrics">
+          <div class="row"><h2>Live metrics</h2><span class="inline muted"><b class="led"></b>accel-otl-01</span></div>
+          <div class="charts" id="monitor"></div>
+        </aside>
+      </div>
+    </section>
+    <section id="benchmark" class="page" aria-label="Performance benchmark" hidden>
+      <div class="control-bar">
+        <div class="choose"><h2>Parallel requests</h2>
+          <div class="segmented" id="levels" role="group" aria-label="Parallel requests"></div>
+        </div>
+        <button class="primary" id="run-bench" data-icon="play">Run benchmark</button>
+      </div>
+      <div class="charts" id="bench-metrics"></div>
+      <div class="split result-panels">
+        <div class="panel">
+          <div class="row"><h2>Throughput by concurrency</h2><span class="muted">tok/s</span></div>
+          <div id="curve"></div>
+        </div>
+        <div class="panel">
+          <div class="row"><h2>Results</h2><button id="csv" class="plain more" data-icon="download">Export CSV</button></div>
+          <div id="results">
+            <table>
+              <thead><tr><th>Requests</th><th>tok/s</th><th>GPU</th><th title="Time to first token">TTFT</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="note" id="bench-status" role="status"></div>
+        </div>
+      </div>
+    </section>
+    <section id="api" class="page" aria-label="API playground" hidden>
+      <div class="split">
+        <div class="panel">
+          <div class="row"><h2>Request</h2><div class="select-box"><select id="language" aria-label="Request language"><option>Python</option><option>cURL</option><option>JavaScript</option></select><i data-icon="down"></i></div></div>
+          <div class="endpoint"><b>POST</b> /v1/chat/completions</div>
+          <label for="message">Message</label>
+          <input type="text" id="message" maxlength="1000" value="Hello!" autocomplete="off">
+          <div class="codebox" tabindex="0" aria-label="API example. Press Enter to run the simulated request.">
+            <button id="copy-code" class="icon-btn" title="Copy code" data-icon="copy"></button>
+            <pre id="code"></pre>
+          </div>
+          <div class="row wrap-actions"><span class="note">Simulated endpoint</span><button id="send" class="primary" data-icon="play">Send request</button></div>
+        </div>
+        <div class="panel api-response">
+          <div class="row"><h2>Response</h2><div class="actions"><span id="http-status" role="status"></span><button id="copy-json" class="icon-btn" title="Copy JSON" disabled data-icon="copy"></button></div></div>
+          <pre class="output" tabindex="0" id="json" data-placeholder="Send a request to preview the JSON response."></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>The Calculation Company</span><span>T3C &nbsp; / &nbsp; 0.1</span></footer>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="row"><h2 id="dialog-title">Simulation mode</h2><button class="icon-btn" id="close" title="Close dialog" autofocus data-icon="x"></button></div>
+    <p>The server, model and performance data are simulated.</p>
+    <p>Choose a sample prompt in Inference, test parallel requests in Benchmark or try a local API example. Messages stay on this device.</p>
+    <p>Play demo starts a <span id="duration"></span>-second guided walkthrough. Press Space to pause or Esc to exit.</p>
+  </dialog>
+  <div role="status" id="toast"></div>
+  <div class="stage" hidden></div>
+  <div class="player" hidden>
+    <button class="icon-btn" id="demo-pause" title="Pause demo" data-icon="pause"></button>
+    <button class="icon-btn" id="demo-back" title="Previous scene" data-icon="back"></button>
+    <button class="icon-btn" id="demo-next" title="Next scene" data-icon="next"></button>
+    <span id="demo-time"></span>
+    <progress aria-label="Demo progress" max="59" value="0"></progress>
+    <span id="chapter"></span>
+    <button class="icon-btn" id="demo-stop" title="Exit demo (Esc)" data-icon="x"></button>
+  </div>
+  <noscript>Enable JavaScript to run T3C.</noscript>
+  <script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const query = selector => document.querySelector(selector);
+const all = selector => document.querySelectorAll(selector);
+
+const shapes = {
+  play:'<path d="M6 3.5 20 12 6 20.5Z"/>',
+  pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+  stop:'<rect fill="currentColor" x="5" y="5" width="14" height="14"/>',
+  info:'<circle cx="12" cy="12" r="9.2"/><path d="M12 11v5m0-9v.6" stroke-width="2"/>',
+  chip:'<rect x="5" y="5" width="14" height="14" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/>',
+  memory:'<path d="M2 6h20v4a2 2 0 0 0 0 4v3H2v-3a2 2 0 0 0 0-4zM7 10v3m5-3v3m5-3v3M5 17v2m4-2v2m6-2v2m4-2v2"/>',
+  box:'<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/>',
+  layers:'<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+  clock:'<circle cx="12" cy="12" r="9.2"/><path d="M12 6.5V12l3.5 2"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  copy:'<rect x="8" y="8" width="13" height="13" rx="1"/><path d="M15 5V3H3v12h2"/>',
+  download:'<path d="M3 16v5h18v-5M12 3v13m-5-5 5 5 5-5"/>',
+  x:'<path d="m5 5 14 14M5 19 19 5"/>',
+  back:'<path d="M5 5v14m14-14L9 12l10 7Z"/>',
+  next:'<path d="M19 5v14M5 5l10 7-10 7Z"/>',
+  power:'<path d="m14 2-11 12h8l-1 8 11-13h-8z"/>',
+  wave:'<path d="M2 12h5l3-9 4 18 3-9h5"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/>'
+};
+
+function icon(name) {
+  return `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">${shapes[name]}</svg>`;
+}
+
+function iconButton(button, name, title) {
+  button.innerHTML = icon(name);
+  button.title = title;
+  button.setAttribute('aria-label', title);
+}
+
+for (const el of all('[data-icon]')) {
+  const name = el.dataset.icon;
+  if (el.matches('i')) el.outerHTML = icon(name);
+  else if (el.title) iconButton(el, name, el.title);
+  else el.insertAdjacentHTML('afterbegin', icon(name));
+}
+
+  </script>
+  <script>
+// Keep each sample paired with its source so an edited report cannot
+// accidentally receive a diagnosis based on the original report.
+const presets = [
+  {
+    id: 'incident',
+    label: 'Incident analysis',
+    prompt: 'Analyze the following technical incident report and extract the root cause, affected systems and recommended actions.',
+    context: 'At 09:42 UTC, a deployment reduced the orders API database pool from 80 connections to 8. Requests timed out waiting for connections. Checkout and order tracking returned HTTP 503 until the rollback at 09:49 UTC.',
+    output: [
+      'Root cause\nThe deployment cut the database pool from 80 connections to 8. Requests timed out.',
+      'Affected systems\nCheckout and order tracking returned HTTP 503 for 7 minutes.',
+      'Recommended actions\nKeep the pool at 80. Check limits before deployment and monitor connection wait times.'
+    ].join('\n\n')
+  },
+  {
+    id: 'summary',
+    label: 'Technical summary',
+    prompt: 'Summarize these deployment notes in two sentences. Include the performance change and the next step.',
+    context: 'The search team moved the index to local NVMe storage on two of eight nodes. Under the same workload, p95 latency fell from 240 ms to 90 ms. The error rate held at 0.1%. The team plans to migrate the other nodes after a 24-hour observation period.',
+    output: 'Moving two search nodes to local NVMe storage cut p95 latency by 62.5%, from 240 ms to 90 ms, while the error rate held at 0.1%. The team will monitor the change for 24 hours before migrating the remaining six nodes.'
+  },
+  {
+    id: 'json',
+    label: 'JSON extraction',
+    prompt: 'Extract the node ID, region, GPU count, memory per GPU in GB and status from this inventory record. Return only JSON.',
+    context: 'Node gpu-07 is online in region eu-west. It has one GPU with 16 GB of memory. The last health check passed.',
+    output: JSON.stringify({
+      node_id: 'gpu-07',
+      region: 'eu-west',
+      gpu_count: 1,
+      memory_per_gpu_gb: 16,
+      status: 'online'
+    }, null, 2)
+  }
+];
+
+const exampleText = p => p.prompt + '\n\n' + p.context;
+const normalize = text => String(text ?? "").trim().replace(/\s+/g, ' ').toLowerCase();
+
+function answer(prompt, context = '') {
+  const request = normalize(prompt);
+  const source = normalize(context);
+  for (const p of presets) {
+    if (request === normalize(p.prompt) && (!source || source === normalize(p.context))) return p.output;
+    if (!source && request === normalize(exampleText(p))) return p.output;
+  }
+
+  const message = request.replace(/[.!?]+$/, '');
+  if (/^(hi|hey|hello|hello world|zdravo|ćao|cao)$/.test(message)) return 'Hello! This is the T3C simulator.';
+  if (/^(ping|test)$/.test(message)) return 'Pong. The simulator is ready.';
+  if (/^(who are you|what can you do|help)$/.test(message)) {
+    return 'I simulate three tasks offline. I can show an incident analysis, a technical summary or a JSON extraction using the supplied examples.';
+  }
+  if (/^(what is |calculate )?2\s*\+\s*2$/.test(message)) return '4';
+  return 'This offline simulation uses fixed examples. Choose an example with its original text to see a sample response. Custom requests need a connected model.';
+}
+
+window.T3CModel = { presets, answer };
+
+  </script>
+  <script>
+function drawCurve(container, rows) {
+  const width = container.clientWidth, height = container.clientHeight;
+  if (!width || !height) return;
+
+  const left = 43, right = width - 12, bottom = height - 49;
+  const center = (left + right) / 2;
+  const step = 15;
+  const x = n => left + (n - 1) / 49 * (right - left);
+  const y = value => bottom - value / (4 * step) * (bottom - 21);
+  const text = (x, y, value, anchor = 'middle') =>
+    `<text x="${x}" y="${y + 4}" text-anchor="${anchor}">${value}</text>`;
+
+  let axes = text(center, height - 9, 'Parallel requests');
+  for (let value = 0; value <= 4 * step; value += step) {
+    axes += `<path d="M${left} ${y(value)}H${right}" stroke="var(--line)" stroke-dasharray="${value ? '4 4' : 'none'}"/>`;
+    axes += text(left - 11, y(value), value, 'end');
+  }
+  for (const {n} of metrics.profiles) {
+    axes += `<path d="M${x(n)} ${bottom}v5" stroke="var(--line)"/>`;
+    axes += text(x(n), bottom + 16, n);
+  }
+
+  const ordered = [...rows].sort((a, b) => a.n - b.n);
+  const empty = 'Run a test to plot results.';
+  const summary = ordered.map(({n, throughput}) =>
+    `${requests(n)}, ${throughput} tokens per second`
+  ).join('. ');
+
+  let line = '', dots = '', labels = '';
+  if (ordered.length > 1) {
+    const points = ordered.map(r => `${x(r.n)},${y(r.throughput)}`).join(' ');
+    line = `<polygon points="${x(ordered[0].n)},${bottom} ${points} ${x(ordered.at(-1).n)},${bottom}" fill="var(--blue)"/>
+      <polyline points="${points}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+  }
+  for (const {n, throughput} of ordered) {
+    const px = x(n), py = y(throughput);
+    dots += `<circle cx="${px}" cy="${py}" r="4.5" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/>`;
+    labels += n === 1 ? text(px + 10, py + 4, throughput, 'start')
+                      : text(px, py - 14, throughput, 'end');
+  }
+  container.innerHTML = `<svg role="img" aria-label="${summary || empty}" style="display:block"
+    width="100%" height="100%" font-size="11" fill="var(--muted)">
+    ${axes}${line}${dots}
+    <g fill="var(--ink)" font-weight="700" paint-order="stroke" stroke="var(--paper)" stroke-width="3">${labels || text(center, y(step * 2.5), empty)}</g>
+  </svg>`;
+}
+
+  </script>
+  <script>
+window.metrics = (() => {
+  // Estimated performance for short requests at each concurrency level.
+  // Untuned speed inferred from https://www.youtube.com/watch?v=X9b8epwplFw
+  const idle = {gpu: 3, power: 15, memory: 13.2, throughput: 0, ttft: 0};
+  const profiles = [
+    {n: 1,  throughput: 31, gpu: 56, power: 149, memory: 13.6, ttft: 0.45},
+    {n: 5,  throughput: 46, gpu: 69, power: 181, memory: 14.1, ttft: 0.86},
+    {n: 10, throughput: 53, gpu: 77, power: 207, memory: 14.7, ttft: 1.42},
+    {n: 20, throughput: 55, gpu: 80, power: 216, memory: 14.8, ttft: 3.25},
+    {n: 50, throughput: 48, gpu: 74, power: 199, memory: 14.9, ttft: 8.90}
+  ];
+  const fields = {
+    gpu: ['chip', 'GPU utilization', '%', 30],
+    memory: ['memory', 'GPU memory', '/ 16 GB', 0, 1],
+    power: ['power', 'Power draw', 'W', 90],
+    throughput: ['wave', 'Total throughput', 'tok/s', 60, 1],
+    n: ['users', 'Requests', '', 4],
+    ttft: ['clock', 'Time to first token', 's', .4, 2]
+  };
+  const range = $('range'), pause = $('pause');
+  const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+  let counter = 0, seed = 18, paused = null;
+
+  function noise() {
+    seed = seed * 16807 % 2147483647;
+    return seed / 2147483647 - .5;
+  }
+
+  function sample(n) {
+    const t = ++counter;
+    const load = profiles.find(p => p.n === n) || idle;
+    const wave = Math.sin(t * .35) * .5 + noise();
+    return {
+      n,
+      gpu: load.gpu + wave * (n ? 6 : 2),
+      memory: load.memory + noise() * .12,
+      power: Math.round(load.power + (wave + noise()) * (n ? 15 : 3)),
+      throughput: load.throughput * (1 + wave * .08),
+      ttft: load.ttft * (1 + noise() * .16)
+    };
+  }
+
+  // Pre-fill the 15-minute chart window with simulated GPU loads.
+  function previous(t) {
+    if (t > 60) return t % 39 < 17 ? [1, 5, 10, 5, 1][Math.floor(t / 39) % 5] : 0;
+    if (t >= 27 && t <= 41) return t >= 32 && t <= 36 ? 10 : 5;
+    if (t >= 48 && t <= 56 || t >= 7 && t <= 19) return 1;
+    return 0;
+  }
+  let samples = Array.from({length: 901}, (_, i) => sample(previous(900 - i)));
+
+  function chart(id, key) {
+    const [symbol, label, unit, floor, digits = 0] = fields[key];
+    const tile = document.createElement('div');
+    tile.className = 'metric';
+    tile.innerHTML = `<dl><dt>${icon(symbol)}${label}</dt><dd><span></span><small>${unit}</small></dd></dl>
+      <div class="plot" aria-hidden="true"><svg></svg><div class="cursor" hidden></div><output hidden></output></div>
+      <div class="axis" aria-hidden="true"></div>`;
+    $(id).appendChild(tile);
+    const find = selector => tile.querySelector(selector);
+    const plot = find('.plot'), svg = find('.plot svg');
+    const axis = find('.axis'), number = find('dd span');
+    const cursor = find('.cursor'), tip = find('output');
+    let position, seconds, values;
+
+    function hover() {
+      if (position == null || !values) return;
+      const count = values.length - 1;
+      const index = Math.round(position * count);
+      const age = Math.round((1 - index / count) * seconds);
+      tip.textContent = `${age ? '-' + age + 's' : 'Now'} · ${values[index].toFixed(digits)} ${key === 'memory' ? 'GB' : unit}`;
+      cursor.hidden = tip.hidden = false;
+      cursor.style.left = position * 100 + '%';
+      const half = tip.offsetWidth / 2;
+      tip.style.left = clamp(position * plot.offsetWidth, half, plot.offsetWidth - half) + 'px';
+    }
+    plot.onpointermove = event => {
+      const rect = plot.getBoundingClientRect();
+      position = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+      hover();
+    };
+    plot.onpointerleave = () => {
+      position = null;
+      cursor.hidden = tip.hidden = true;
+    };
+
+    return function draw(data, duration) {
+      const w = plot.clientWidth - 2, h = plot.clientHeight;
+      if (w <= 0 || !h) return;
+      if (duration !== seconds) {
+        seconds = duration;
+        const age = n => '−' + (n <= 60 ? n + 's' : n / 60 + 'm');
+        axis.innerHTML = `<span>${age(seconds)}</span><span>${age(seconds / 2)}</span><span>Now</span>`;
+      }
+      const count = Math.min(seconds, Math.max(96, Math.floor(w * .72)));
+      values = Array.from({length: count + 1}, (_, i) =>
+        data.at(-1 - seconds + Math.round(i * seconds / count))[key]);
+      const latest = values.at(-1);
+      number.textContent = latest.toFixed(digits);
+
+      const memory = key === 'memory';
+      const min = memory ? Math.floor(Math.min(...values) - .23) : 0;
+      const peak = Math.max(...values);
+      const max = memory ? Math.ceil(peak + .25) : Math.max(peak * 1.09, floor);
+      const y = v => (h - 5 - (v - min) / (max - min) * (h - 9)).toFixed(1);
+      const points = values.map((v, i) => (i * w / count).toFixed(1) + ',' + y(v)).join(' ');
+      const grid = [3, .33 * h, .66 * h, h - 1].map(row => `M0 ${row}H${w}`).join('');
+      svg.innerHTML = `<path d="${grid}" stroke="var(--line)" stroke-dasharray="3 4"/>
+        <polygon points="0,${h} ${points} ${w},${h}" fill="var(--chart-fill)" opacity=".88"/>
+        <polyline points="${points}" stroke="var(--chart-line)" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="${w}" cy="${y(latest)}" r="4" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.3"/>`;
+      hover();
+    };
+  }
+
+  const normal = ['gpu', 'memory', 'power', 'throughput'];
+  const charts = {
+    overview: normal.map(key => chart('metrics', key)),
+    inference: normal.map(key => chart('monitor', key)),
+    benchmark: ['throughput', 'n', 'gpu', 'ttft'].map(key => chart('bench-metrics', key))
+  };
+  function render() {
+    const page = query('.page:not([hidden])')?.id;
+    const duration = {overview: Number(range.value), inference: 30, benchmark: 20}[page];
+    const data = page === 'overview' && paused ? paused : samples;
+    for (const draw of charts[page] || []) draw(data, duration);
+  }
+  function setPause(snapshot) {
+    paused = snapshot;
+    iconButton(pause, paused ? 'play' : 'pause', paused ? 'Resume metrics' : 'Pause metrics');
+    query('.metrics-title').textContent = paused ? 'Metrics paused' : 'Live metrics';
+    render();
+  }
+  pause.onclick = () => setPause(paused ? null : samples.slice());
+  range.onchange = render;
+  new ResizeObserver(render).observe(query('main'));
+  document.fonts.ready.then(render);
+
+  return {
+    profiles, render,
+    step(n, speed, replace = false) {
+      const row = sample(n);
+      if (speed !== undefined) row.throughput = speed;
+      if (replace) samples.pop();
+      else samples.shift();
+      samples.push(row);
+      render();
+    },
+    reset() {
+      range.value = '60';
+      setPause(null);
+    },
+    save() {
+      return {samples:samples.slice(), paused, seed, counter, range:range.value};
+    },
+    restore(state) {
+      ({samples, seed, counter} = state);
+      range.value = state.range;
+      setPause(state.paused);
+    }
+  };
+})();
+
+  </script>
+  <script>
+'use strict';
+
+const pages = all('.page');
+const heading = query('h1');
+const escapeHTML = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+let job = null, level = 0, rows = [], sampleTime = 0, toastTimer;
+
+function go(name = location.hash.slice(1), focus = false) {
+  if (!$(name)?.matches('.page')) name = 'overview';
+  for (const page of pages) page.hidden = page.id !== name;
+  for (const link of all('nav a')) link.ariaCurrent = link.hash === '#' + name ? 'page' : null;
+  heading.textContent = $(name).ariaLabel;
+  document.title = heading.textContent + ' | T3C';
+  window.scrollTo(0, 0);
+  if (focus) heading.focus({preventScroll: true});
+  metrics.render();
+  if (name === 'benchmark') showResults();
+}
+
+query('header').onclick = event => {
+  const link = event.target.closest('a');
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (link.hash !== location.hash) history.pushState(null, '', link.hash);
+  go(link.hash.slice(1), true);
+};
+window.onpopstate = () => {
+  stopDemo();
+  go();
+};
+
+function toast(message) {
+  $('toast').textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').textContent = '', 2400);
+}
+
+const dialog = $('dialog');
+$('simulation').onclick = () => dialog.showModal();
+$('close').onclick = () => dialog.close();
+dialog.onclick = ({target, clientX:x, clientY:y}) => {
+  if (target !== dialog) return;
+  const {left, right, top, bottom} = dialog.getBoundingClientRect();
+  if (x < left || x > right || y < top || y > bottom) dialog.close();
+};
+
+for (const [button, source] of [['copy-code','code'], ['copy-output','response'], ['copy-json','json']]) {
+  const content = $(source);
+  $(button).onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(content.textContent);
+    } catch {
+      const selection = getSelection();
+      selection.selectAllChildren(content);
+      if (!document.execCommand('copy')) return toast('Text selected. Use your copy shortcut.');
+      selection.removeAllRanges();
+    }
+    toast('Copied to clipboard');
+  };
+}
+
+// Inference
+const message = $('message');
+const example = $('example');
+const promptBox = $('prompt');
+const response = $('response');
+const fields = {infer:promptBox, send:message};
+for (const p of presets) example.add(new Option(p.label, p.id));
+example.add(new Option('Custom prompt', 'custom'));
+
+function setResponse(text = '', stats = '') {
+  response.innerHTML = escapeHTML(text).replace(/^(Root cause|Affected systems|Recommended actions)$/gm, '<strong>$1</strong>');
+  $('copy-output').disabled = !text;
+  $('token-stats').textContent = stats;
+}
+
+function selectExample(id) {
+  const preset = presets.find(p => p.id === id);
+  promptBox.value = preset ? exampleText(preset) : '';
+  promptBox.oninput();
+  if (!preset) promptBox.focus();
+}
+
+example.onchange = () => selectExample(example.value);
+$('clear').onclick = () => selectExample('custom');
+promptBox.oninput = () => {
+  example.value = presets.find(p => exampleText(p) === promptBox.value)?.id || 'custom';
+  setResponse();
+  buttons();
+};
+promptBox.onkeydown = e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    $('infer').click();
+  }
+};
+
+const model = $('model').textContent;
+$('infer-model').textContent = model;
+const {profiles} = metrics;
+const {throughput: rate, ttft} = profiles[0];
+const firstToken = ttft * 1000;
+
+// Both interfaces use the same simulated first-token delay and generation rate.
+function generate(type) {
+  const input = fields[type].value;
+  if (job || !input.trim()) return;
+  const result = answer(input);
+  const tokens = Math.ceil(result.length / 4);
+  if (type === 'send') setJSON('', 'Sending…');
+  else setResponse('', 'Waiting for first token…');
+  setJob({elapsed:0, n:1, type, result, tokens, duration:firstToken + 1000 * tokens / rate});
+}
+
+const inference = () => generate('infer');
+const api = () => generate('send');
+
+function stream({elapsed, duration, result, tokens}) {
+  if (elapsed < firstToken) return;
+  const fraction = (elapsed - firstToken) / (duration - firstToken);
+  const text = result.slice(0, Math.floor(result.length * fraction));
+  if (text === response.textContent) return;
+  if (!response.textContent) sampleJob(true);
+  setResponse(text, `${Math.ceil(tokens * fraction)} tokens · ${rate.toFixed(1)} tok/s · ${seconds(elapsed)}`);
+  response.scrollTop = response.scrollHeight;
+}
+
+// Benchmark
+const levels = $('levels');
+const benchStatus = $('bench-status');
+const requests = n => n === 1 ? '1 request' : n + ' parallel requests';
+
+for (const n of [0, ...profiles.map(p => p.n)]) {
+  const button = document.createElement('button');
+  button.textContent = n || 'All';
+  button.dataset.n = n;
+  button.title = n ? requests(n) : 'Run all five request levels';
+  button.onclick = () => selectLevel(n);
+  levels.append(button);
+}
+
+function selectLevel(n) {
+  level = n;
+  for (const button of levels.children) button.ariaPressed = button.dataset.n === String(n);
+  benchStatus.textContent = n ? `Run ${requests(n)}.` : 'Run all five levels in sequence.';
+}
+
+function showResults() {
+  query('#results tbody').innerHTML = profiles.map(row => {
+    const values = rows.includes(row)
+      ? [row.throughput, row.gpu + '%', row.ttft.toFixed(2) + ' s']
+      : ['—', '—', '—'];
+    const latest = row === rows.at(-1) ? ' class="latest"' : '';
+    return `<tr${latest}><td>${row.n}</td><td>${values.join('</td><td>')}</td></tr>`;
+  }).join('');
+  $('csv').disabled = !rows.length;
+  drawCurve($('curve'), rows);
+}
+new ResizeObserver(() => drawCurve($('curve'), rows)).observe($('curve'));
+
+function resetResults() {
+  rows = [];
+  selectLevel(0);
+  showResults();
+}
+
+function benchmark(stage = 3200) {
+  if (job || stage <= 0) return;
+  const list = profiles.filter(p => !level || p.n === level);
+  if (!level) resetResults();
+  setJob({elapsed:0, type:'run-bench', list, stage, index:0, n:list[0].n, duration:stage * list.length});
+}
+
+function measure(task) {
+  const done = Math.floor(task.elapsed / task.stage);
+  if (done === task.index) return;
+  task.index = done;
+  // An individual run replaces only its own row. All includes every finished stage.
+  if (task.list.length === 1) rows = rows.filter(row => row.n !== task.n).concat(task.list);
+  else rows = task.list.slice(0, done);
+  showResults();
+  if (done < task.list.length) {
+    task.n = task.list[done].n;
+    setJob(task);
+  }
+}
+
+$('csv').onclick = () => {
+  const lines = ['source,model,parallel_requests,throughput_tokens_per_second,gpu_utilization_percent,time_to_first_token_seconds'];
+  for (const row of profiles) {
+    if (rows.includes(row)) lines.push(['simulation',model,row.n,row.throughput,row.gpu,row.ttft.toFixed(2)].join(','));
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], {type:'text/csv;charset=utf-8'}));
+  link.download = 't3c-benchmark-simulated.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+};
+
+// API playground
+const language = $('language');
+
+function codeSample() {
+  const url = 'http://localhost:8000/v1';
+  const messages = [{role:'user', content:message.value}];
+  const body = JSON.stringify({model, messages});
+  if (language.value === 'Python') return `from openai import OpenAI
+
+client = OpenAI(base_url="${url}", api_key="demo")
+response = client.chat.completions.create(
+    model="${model}", messages=${JSON.stringify(messages)}
+)
+print(response.choices[0].message.content)`;
+
+  if (language.value === 'cURL') return `curl ${url}/chat/completions \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer demo" \\
+  -d '${body.replaceAll("'", "'\"'\"'")}'`;
+
+  return `const response = await fetch("${url}/chat/completions", {
+  method: "POST",
+  headers: {"Content-Type": "application/json", "Authorization": "Bearer demo"},
+  body: JSON.stringify(${body})
+});
+console.log(await response.json());`;
+}
+
+function renderCode(clear = true) {
+  const tokens = /"(?:[^"\\]|\\.)*"|\b(?:from|import|await|const|print|curl|fetch|OpenAI)\b/g;
+  $('code').innerHTML = escapeHTML(codeSample()).replace(tokens, word =>
+    `<span class="${word.startsWith('"') ? 'string' : 'keyword'}">${word}</span>`);
+  if (clear) setJSON();
+  buttons();
+}
+
+function setJSON(text = '', status = '') {
+  $('json').textContent = text;
+  $('copy-json').disabled = !text;
+  $('http-status').textContent = status;
+  $('http-status').className = status.startsWith('200') ? 'success' : 'muted';
+}
+
+message.oninput = () => renderCode();
+language.onchange = () => renderCode(false);
+for (const el of [message, query('.codebox')]) {
+  el.onkeydown = e => {
+    if (e.key === 'Enter' && e.target === el) $('send').click();
+  };
+}
+
+function apiResponse(content) {
+  const reply = {role:'assistant', content};
+  return JSON.stringify({model, choices:[{message:reply, finish_reason:'stop'}]}, null, 2);
+}
+
+// The same controls and clock drive manual and guided runs.
+const seconds = ms => (ms / 1000).toFixed(2) + ' s';
+const actions = {infer:inference, 'run-bench':benchmark, send:api};
+for (const [id, start] of Object.entries(actions)) {
+  const button = $(id);
+  button.dataset.label = button.textContent;
+  button.onclick = () => job ? finish(true) : start();
+}
+
+function buttons() {
+  for (const id of Object.keys(actions)) {
+    const button = $(id);
+    const active = job?.type === id;
+    button.disabled = job ? !active : fields[id]?.value.trim() === '';
+    button.title = job && !active ? 'Wait for the current task to finish' : '';
+    const label = active ? 'Stop' : button.dataset.label;
+    if (label !== button.textContent) button.innerHTML = icon(active ? 'stop' : 'play') + label;
+  }
+  response.classList.toggle('streaming', job?.type === 'infer');
+  for (const el of [promptBox, example, $('clear')]) el.disabled = job?.type === 'infer';
+  for (const el of [message, language]) el.disabled = job?.type === 'send';
+  const running = job?.type === 'run-bench';
+  for (const el of levels.children) {
+    el.disabled = running;
+    el.classList.toggle('current', running && Number(el.dataset.n) === job.n);
+  }
+  if (running) benchStatus.textContent = `Running ${requests(job.n)}…`;
+  $('play').disabled = Boolean(job);
+}
+
+function sampleJob(replace = false) {
+  let speed;
+  if (job?.tokens) speed = job.elapsed < firstToken ? 0 : rate;
+  metrics.step(job?.n || 0, speed, replace);
+}
+
+function setJob(task) {
+  job = task;
+  buttons();
+  sampleJob(true);
+}
+
+function finish(stopped = false) {
+  if (!job) return;
+  if (job.type === 'infer') {
+    if (stopped) $('token-stats').textContent = 'Stopped · ' + seconds(job.elapsed);
+  } else if (job.type === 'run-bench') {
+    const count = job.list.length > 1 ? ` · ${job.index} of ${job.list.length} levels` : '';
+    benchStatus.textContent = (stopped ? 'Stopped' : 'Complete') + count + ' · Simulated data';
+  } else {
+    setJSON(stopped ? '' : apiResponse(job.result), stopped ? 'Stopped' : '200 OK · ' + seconds(job.duration));
+  }
+  setJob(null);
+}
+
+function tick(delta) {
+  if (job) {
+    job.elapsed = Math.min(job.elapsed + delta, job.duration);
+    if (job.type === 'infer') stream(job);
+    if (job.type === 'run-bench') measure(job);
+    if (job.elapsed === job.duration) finish();
+  }
+  sampleTime += delta;
+  if (sampleTime >= 1000) {
+    sampleJob();
+    sampleTime %= 1000;
+  }
+}
+
+// Keep the user's inputs, output and chart state while the demo runs.
+function capture() {
+  return {
+    page:query('.page:not([hidden])').id, level, rows, sampleTime, scrollY,
+    metrics:metrics.save(), status:benchStatus.textContent,
+    inputs:[promptBox, example, message, language].map(el => [el, el.value]),
+    offsets:[promptBox, response, $('json'), query('.codebox')].map(el => [el, el.scrollTop]),
+    result:[response.textContent, $('token-stats').textContent],
+    json:[$('json').textContent, $('http-status').textContent]
+  };
+}
+
+function restore(saved) {
+  finish(true);
+  ({rows, sampleTime} = saved);
+  selectLevel(saved.level);
+  benchStatus.textContent = saved.status;
+  for (const [el, value] of saved.inputs) el.value = value;
+  renderCode(false);
+  setResponse(...saved.result);
+  setJSON(...saved.json);
+  go(saved.page);
+  metrics.restore(saved.metrics);
+  for (const [el, top] of saved.offsets) el.scrollTop = top;
+  window.scrollTo(0, saved.scrollY);
+}
+
+window.consoleApp = {go, selectExample, renderCode, inference, benchmark, api, tick, finish, capture, restore, resetResults};
+selectExample(presets[0].id);
+selectLevel(0);
+renderCode();
+go();
+window.onload = () => scrollTo(0, 0);
+
+  </script>
+  <script>
+'use strict';
+
+const player = query('.player');
+const stage = query('.stage');
+const progress = query('.player progress');
+const report = presets[0];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+$('duration').textContent = progress.max;
+
+function slate(html) {
+  return () => {
+    stage.hidden = false;
+    stage.innerHTML = `<div class="slate">${html}</div>`;
+  };
+}
+
+function reveal(selector) {
+  const block = query(selector);
+  if (block.getBoundingClientRect().bottom > innerHeight - 28) {
+    block.scrollIntoView({block:'center', behavior:reducedMotion.matches ? 'instant' : 'smooth'});
+  }
+}
+
+// Seconds, chapter title, action. A title marks a navigation target.
+const timeline = [
+  [0, 'Private AI infrastructure', slate(
+    '<h2>The Calculation Company</h2><p>Private AI Infrastructure</p><small>Simulated demonstration</small>')],
+  [4, 'System overview', () => go('overview')],
+  [10, 'Inference', () => {
+    go('inference');
+    selectExample(report.id);
+    promptBox.value = '';
+  }],
+  [12.5, '', () => promptBox.value = exampleText(report)],
+  [13, '', inference],
+  [16, '', () => reveal('#response')],
+  [18, '', () => reveal('#monitor')],
+  [20, 'Performance benchmark', () => {
+    resetResults();
+    go('benchmark');
+  }],
+  [21, '', () => benchmark(2500)],
+  [25, '', () => reveal('#bench-metrics')],
+  [31, '', () => reveal('#curve')],
+  [34, '', () => reveal('#results')],
+  [37, 'API access', () => {
+    go('api');
+    message.value = 'Hello!';
+    language.value = 'Python';
+    renderCode();
+  }],
+  [39, '', api],
+  [40.2, '', () => reveal('#json')],
+  [44, 'Dedicated infrastructure', slate('<h2>Dedicated hardware.</h2>')],
+  [46.5, '', slate('<h2>Local inference.</h2>')],
+  [49, '', slate('<h2>Your data.</h2>')],
+  [51.5, '', slate('<h2>Your infrastructure.</h2>')],
+  [54, 'The Calculation Company', slate(
+    '<img src="' + query('.brand img').src + '" alt="The Calculation Company">' +
+    '<h2>AI infrastructure. Under your control.</h2><p>calculationcompany.com<br>luka@calculationcompany.com</p>')]
+];
+const scenes = timeline.filter(([, title]) => title);
+
+let session, paused, hideTimer, endTimer, scene, time, nextCue;
+let last = performance.now(), started;
+
+function showControls() {
+  if (!session) return;
+  player.classList.remove('away');
+  clearTimeout(hideTimer);
+  if (!paused) hideTimer = setTimeout(() => player.classList.add('away'), 2300);
+}
+
+function pauseDemo(value) {
+  paused = value;
+  clearTimeout(endTimer);
+  started = performance.now() - time * 1000;
+  if (!paused) endTimer = setTimeout(stopDemo, (progress.max - time) * 1000);
+  iconButton($('demo-pause'), paused ? 'play' : 'pause', paused ? 'Resume demo' : 'Pause demo');
+  showControls();
+}
+
+function jump(index, stayPaused = paused) {
+  if (index >= scenes.length) return stopDemo();
+  const cue = scenes[Math.max(0, index)];
+  nextCue = timeline.indexOf(cue);
+  time = cue[0];
+  advance(time);
+  pauseDemo(stayPaused);
+}
+
+function advance(target) {
+  if (target >= progress.max) return stopDemo();
+
+  // Split slow frames at cue boundaries so each task gets its own elapsed time.
+  while (nextCue < timeline.length && timeline[nextCue][0] <= target) {
+    const cue = timeline[nextCue++];
+    const [at, title, run] = cue;
+    tick((at - time) * 1000);
+    time = at;
+    if (title) {
+      finish(true);
+      scene = scenes.indexOf(cue);
+      $('chapter').textContent = title;
+      $('demo-back').disabled = scene === 0;
+      stage.hidden = true;
+      window.scrollTo(0, 0);
+    }
+    run();
+  }
+  tick((target - time) * 1000);
+  time = target;
+  if (time >= 10 && time < 12.5) promptBox.value = report.prompt.slice(0, Math.floor((time - 10) * 50));
+  progress.value = time;
+  $('demo-time').textContent = '00:' + String(Math.floor(time)).padStart(2, '0') + ' / 00:' + progress.max;
+  stage.classList.toggle('fade', time >= progress.max - .65);
+}
+
+setInterval(() => {
+  const now = performance.now();
+  const delta = now - last;
+  last = now;
+  if (!session) tick(delta);
+  else if (!paused) advance((now - started) / 1000);
+}, 50);
+
+function fit() {
+  const zoom = Math.max(1, Math.min(innerWidth / 1520, innerHeight / 968));
+  document.body.style.setProperty('--demo-zoom', zoom);
+}
+
+function setPlaying(playing) {
+  for (const el of all('.brand, nav, main, footer')) el.inert = playing;
+  document.body.classList.toggle('presenting', playing);
+  player.hidden = !playing;
+}
+
+$('play').onclick = () => {
+  session = capture();
+  metrics.reset();
+  setPlaying(true);
+  fit();
+  jump(0, false);
+};
+
+function stopDemo() {
+  if (!session) return;
+  clearTimeout(hideTimer);
+  clearTimeout(endTimer);
+  setPlaying(false);
+  stage.hidden = true;
+  stage.replaceChildren();
+  document.body.style.removeProperty('--demo-zoom');
+  restore(session);
+  session = null;
+  $('play').focus({preventScroll:true});
+}
+
+$('demo-stop').onclick = stopDemo;
+$('demo-pause').onclick = () => pauseDemo(!paused);
+$('demo-back').onclick = () => jump(scene - 1);
+$('demo-next').onclick = () => jump(scene + 1);
+player.onpointerleave = player.onfocusin = showControls;
+player.onpointerup = e => e.target.closest('button')?.blur();
+document.onpointermove = document.onpointerdown = showControls;
+window.onresize = () => { if (session) fit(); };
+document.onvisibilitychange = () => { if (session && document.hidden) pauseDemo(true); };
+document.onkeydown = e => {
+  if (!session || e.altKey || e.ctrlKey || e.metaKey) return;
+  const keys = {Escape:'stop', Space:'pause', ArrowLeft:'back', ArrowRight:'next'};
+  if (e.code === 'Tab') showControls();
+  if (keys[e.code]) {
+    e.preventDefault();
+    $('demo-' + keys[e.code]).click();
+  }
+};
+
+  </script>
+<!--
+MIT License
+
+Copyright (c) 2026 lukavukcevic
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+</body>
+</html>

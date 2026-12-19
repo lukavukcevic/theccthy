@@ -20,7 +20,7 @@
 }
 * {box-sizing:border-box}
 [hidden] {display:none!important}
-::selection {color:#000;background:var(--blue)}
+::selection {color:#000;background-color:#e8e8e8}
 :focus-visible {outline:2px solid var(--ink);outline-offset:3px}
 body,h1,h2,p,dl,dd,pre {margin:0}
 body {min-height:100vh;display:flex;flex-direction:column}
@@ -384,24 +384,21 @@ dialog p+p {margin-top:12px}
 }
 .presenting .segmented [aria-pressed=true] {color:#fff}
 .presenting .segmented .current {color:#000}
-body:has(.stage:not([hidden])) {overflow:hidden;padding:0;background:#050506}
+body:has(.stage:not([hidden])) {overflow:hidden;padding:0;background:#000000}
 .stage {
-  position:fixed;inset:0;z-index:7;background:#050506;color:#fff;
+  position:fixed;inset:0;z-index:7;background:#000000;color:#fff;
   display:grid;place-items:center;text-align:center;padding:20px 3vw;
 }
 /* Scale each line to fit. Only the explicit break between contact details remains. */
 .slate {white-space:nowrap;animation:slate .8s both ease-out}
-.slate h2 {font-size:min(6.4vw,clamp(52px,4.7vw,76px));letter-spacing:normal}
-.slate h2:only-child {font-size:min(7.4vw,clamp(52px,4.7vw,76px))}
-.slate p {font-size:min(5.4vw,clamp(24px,2vw,32px));color:#d0d1d6;margin-top:20px}
-.slate small {color:#a1a1aa;display:block;margin-top:36px;font-size:15px}
+.slate h2 {font-size:min(7.4vw,clamp(52px,4.7vw,76px));letter-spacing:normal}
+.slate p {font-size:min(3.65vw,clamp(20px,1.45vw,22px));color:#d0d1d6;margin-top:20px}
 .slate img {width:clamp(152px,19vw,330px);filter:invert(1);margin-bottom:48px}
 .slate img+h2 {font-size:min(3.95vw,clamp(38px,3.2vw,52px))}
-.slate img~p {font-size:min(3.65vw,clamp(20px,1.45vw,22px))}
 @media (max-height:480px) {
   .stage {padding-block:8px 76px}
   .slate img {margin-bottom:12px}
-  .slate p,.slate small {margin-top:12px}
+  .slate p {margin-top:12px}
 }
 @keyframes slate {from{opacity:0;transform:translateY(6px)}}
 .stage::after {content:"";position:absolute;inset:0;background:inherit;opacity:0;transition:opacity .6s}
@@ -574,7 +571,7 @@ progress::-moz-progress-bar {background:var(--accent)}
     <button class="icon-btn" id="demo-back" title="Previous scene" data-icon="back"></button>
     <button class="icon-btn" id="demo-next" title="Next scene" data-icon="next"></button>
     <span id="demo-time"></span>
-    <progress aria-label="Demo progress" max="59" value="0"></progress>
+    <progress aria-label="Demo progress" max="52" value="0"></progress>
     <span id="chapter"></span>
     <button class="icon-btn" id="demo-stop" title="Exit demo (Esc)" data-icon="x"></button>
   </div>
@@ -1287,39 +1284,36 @@ function reveal(selector) {
 
 // Seconds, chapter title, action. A title marks a navigation target.
 const timeline = [
-  [0, 'Private AI infrastructure', slate(
-    '<h2>The Calculation Company</h2><p>Private AI Infrastructure</p><small>Simulated demonstration</small>')],
-  [4, 'System overview', () => go('overview')],
-  [10, 'Inference', () => {
+  [0, 'System overview', () => go('overview')],
+  [6, 'Inference', () => {
     go('inference');
     selectExample(report.id);
     promptBox.value = '';
   }],
-  [12.5, '', () => promptBox.value = exampleText(report)],
-  [13, '', inference],
-  [16, '', () => reveal('#response')],
-  [18, '', () => reveal('#monitor')],
-  [20, 'Performance benchmark', () => {
+  [8.5, '', () => promptBox.value = exampleText(report)],
+  [9, '', inference],
+  [12, '', () => reveal('#response')],
+  [14, '', () => reveal('#monitor')],
+  [16, 'Performance benchmark', () => {
     resetResults();
     go('benchmark');
   }],
-  [21, '', () => benchmark(2500)],
-  [25, '', () => reveal('#bench-metrics')],
-  [31, '', () => reveal('#curve')],
-  [34, '', () => reveal('#results')],
-  [37, 'API access', () => {
+  [17, '', () => benchmark(2500)],
+  [21, '', () => reveal('#bench-metrics')],
+  [27, '', () => reveal('#curve')],
+  [30, '', () => reveal('#results')],
+  [33, 'API access', () => {
     go('api');
     message.value = 'Hello!';
     language.value = 'Python';
     renderCode();
   }],
-  [39, '', api],
-  [40.2, '', () => reveal('#json')],
-  [44, 'Dedicated infrastructure', slate('<h2>Dedicated hardware.</h2>')],
-  [46.5, '', slate('<h2>Local inference.</h2>')],
-  [49, '', slate('<h2>Your data.</h2>')],
-  [51.5, '', slate('<h2>Your infrastructure.</h2>')],
-  [54, 'The Calculation Company', slate(
+  [35, '', api],
+  [36.2, '', () => reveal('#json')],
+  [40, 'Local inference', slate('<h2>Local inference.</h2>')],
+  [42.5, '', slate('<h2>Your data.</h2>')],
+  [45, '', slate('<h2>Your infrastructure.</h2>')],
+  [47, 'The Calculation Company', slate(
     '<img src="' + query('.brand img').src + '" alt="The Calculation Company">' +
     '<h2>AI infrastructure. Under your control.</h2><p>calculationcompany.com<br>luka@calculationcompany.com</p>')]
 ];
@@ -1374,7 +1368,7 @@ function advance(target) {
   }
   tick((target - time) * 1000);
   time = target;
-  if (time >= 10 && time < 12.5) promptBox.value = report.prompt.slice(0, Math.floor((time - 10) * 50));
+  if (time >= 6 && time < 8.5) promptBox.value = report.prompt.slice(0, Math.floor((time - 6) * 50));
   progress.value = time;
   $('demo-time').textContent = '00:' + String(Math.floor(time)).padStart(2, '0') + ' / 00:' + progress.max;
   stage.classList.toggle('fade', time >= progress.max - .65);

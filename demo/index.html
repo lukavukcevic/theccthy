@@ -58,13 +58,13 @@ footer {font-size:12px;border-top:var(--divider);margin-top:40px;padding:20px 0 
 
 /* Controls */
 button,input,select,textarea {border-radius:0}
-button,select {cursor:pointer;border:var(--border);background:#fff}
-button {
+button,select,:where(#play) {cursor:pointer;border:var(--border);background:#fff}
+button,:where(#play) {
   display:inline-flex;align-items:center;justify-content:center;
   padding:0 15px;gap:9px;white-space:nowrap;font-size:13px;
   transition:background .15s,border-color .15s,box-shadow .15s;
 }
-button:disabled {opacity:.46;cursor:default}
+button:disabled,#play[aria-disabled="true"] {opacity:.46;cursor:default}
 .primary {color:#000;background:var(--accent);border-color:#090909;font-weight:700;min-height:41px}
 .plain,.icon-btn {background:none;border:0;padding:0}
 .plain {min-height:32px}
@@ -466,7 +466,7 @@ progress::-moz-progress-bar {background:var(--accent)}
         <a href="#benchmark">BENCHMARK</a>
         <a href="#api">API</a>
       </nav>
-      <button class="primary" id="play" data-icon="play">Play demo</button>
+      <a class="primary" id="play" href="#play" data-icon="play">Play demo</a>
     </div>
   </header>
   <main class="wrap">
@@ -925,10 +925,12 @@ query('header').onclick = event => {
   const link = event.target.closest('a[href^="#"]');
   if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
+  if (link.hash === '#play') return playDemo();
   if (link.hash !== location.hash) history.pushState(null, '', link.hash);
   go(link.hash.slice(1), true);
 };
 window.onpopstate = () => {
+  if (location.hash === '#play') return playDemo();
   stopDemo();
   go();
 };
@@ -1184,7 +1186,7 @@ function buttons() {
     el.classList.toggle('current', running && Number(el.dataset.n) === job.n);
   }
   if (running) benchStatus.textContent = `Running ${requests(job.n)}…`;
-  $('play').disabled = Boolean(job);
+  $('play').ariaDisabled = String(Boolean(job));
 }
 
 function sampleJob(replace = false) {
@@ -1401,13 +1403,16 @@ function setPlaying(playing) {
   player.hidden = !playing;
 }
 
-$('play').onclick = () => {
+function playDemo() {
+  if (session || job) return;
   session = capture();
+  session.hash = location.hash === '#play' ? '' : location.hash;
+  if (location.hash !== '#play') history.replaceState(null, '', '#play');
   metrics.reset();
   setPlaying(true);
   fit();
   jump(0, false);
-};
+}
 
 function stopDemo() {
   if (!session) return;
@@ -1417,6 +1422,7 @@ function stopDemo() {
   stage.hidden = true;
   stage.replaceChildren();
   document.body.style.removeProperty('--demo-zoom');
+  if (location.hash === '#play') history.replaceState(null, '', location.pathname + location.search + session.hash);
   restore(session);
   session = null;
   $('play').focus({preventScroll:true});
@@ -1432,7 +1438,12 @@ document.onpointermove = document.onpointerdown = showControls;
 window.onresize = () => { if (session) fit(); };
 document.onvisibilitychange = () => { if (session && document.hidden) pauseDemo(true); };
 document.onkeydown = e => {
-  if (!session || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!session && e.target === $('play') && e.code === 'Space') {
+    e.preventDefault();
+    return playDemo();
+  }
+  if (!session) return;
   const keys = {Escape:'stop', Space:'pause', ArrowLeft:'back', ArrowRight:'next'};
   if (e.code === 'Tab') showControls();
   if (keys[e.code]) {
@@ -1440,6 +1451,8 @@ document.onkeydown = e => {
     $('demo-' + keys[e.code]).click();
   }
 };
+
+if (location.hash === '#play') playDemo();
 
   </script>
 <!--

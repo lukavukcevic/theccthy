@@ -11,67 +11,71 @@
     <link rel="stylesheet" href="../assets/styles.css">
     <link rel="alternate" hreflang="en" href="https://calculationcompany.com/">
     <link rel="alternate" hreflang="sr-Latn" href="https://calculationcompany.com/sr/">
+    <script src="../assets/main.js" defer></script>
   </head>
   <body>
-    <aside class="announcement" id="obavjestenje" aria-label="Najava sistema">
-      <a href="mailto:luka@calculationcompany.com?subject=Upit%20o%20najavljenim%20AI%20sistemima">
-        Pravimo sisteme sa AMD EPYC procesorom, 32–192 GB RAM-a i 3+ grafičke kartice AMD 9070 XT (1,92+ TB/s).
-      </a>
-      <button type="button" aria-label="Zatvori obavještenje" hidden>×</button>
-    </aside>
+    <main>
+      <div class="front">
+        <aside class="announcement" id="obavjestenje" aria-label="Najava sistema">
+          <a href="mailto:luka@calculationcompany.com?subject=Upit%20o%20najavljenim%20AI%20sistemima"><strong>U razvoju</strong> · AMD EPYC, <span>32–192 GB RAM-a</span> i <span>3+ grafičke kartice</span> <span>AMD 9070 XT</span> <span>(1,92+ TB/s)</span>.</a>
+          <button type="button" aria-label="Zatvori obavještenje" hidden>×</button>
+        </aside>
 
-    <div class="content">
-      <header>
-        <a href="./"><img src="../assets/drawing1.svg" width="176" height="55" alt="The Calculation Company"></a>
-      </header>
+        <div class="hero">
+          <img class="landscape" alt="" fetchpriority="high" src="../assets/hero.webp">
+          <header class="wrap">
+            <a href="./"><img src="../assets/drawing1.svg" width="176" height="55" alt="The Calculation Company"></a>
+            <nav aria-label="Glavna navigacija">
+              <a href="#kako-radimo">Kako radimo</a>
+              <a class="contact" href="#kontakt">Kontakt
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2 14 14M4 14h10V4"/></svg>
+              </a>
+            </nav>
+          </header>
+          <div class="pitch wrap">
+            <h1>AI na vašem<br>hardveru.</h1>
+            <p>Pravimo i održavamo AI&nbsp;sisteme za firme u Crnoj Gori.</p>
+            <div class="actions">
+              <a class="button" href="../demo/">Isprobajte demo
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10h17m-7-7 7 7-7 7"/></svg>
+              </a>
+              <a class="watch" href="../demo/#play" aria-label="Pogledajte demo od 30 sekundi">
+                <svg aria-hidden="true" width="15" height="16" viewBox="0 0 15 16" fill="currentColor"><path d="M2 1 14 8 2 15Z"/></svg>
+                Demo (30 s)
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
 
-      <main>
-        <h1>Stavite AI kod sebe, u središte zbivanja</h1>
-        <p>Želimo da ubrzamo primjenu superinteligencije širom svijeta a počinjemo baš odavde, iz Crne Gore, sa firmama koje žele da poboljšaju, ubrzaju i olakšaju svoje poslovanje.</p>
-        <p>Prodajemo hardver za lokalni AI, instaliramo sisteme i održavamo modele.</p>
-        <a class="button" href="../demo/">Isprobajte interaktivni demo</a>
-
+      <div class="wrap details">
         <section>
-          <h2>Lokalna infrastruktura omogućava da</h2>
-          <ul>
-            <li>Pretražite interne dokumente i izdvojite važne uvide iz njih.</li>
-            <li>Imate AI asistente za svakodnevne zadatke.</li>
-            <li>Obrađujete upite na svom sistemu, bez slanja spoljnim servisima.</li>
-          </ul>
-          <p><em>Ponuda zavisi od željenih modela, opreme i potreba poslovanja.</em></p>
-        </section>
-
-        <section>
-          <h2>Niko osim vas ne vidi vaše podatke</h2>
-          <p>Telekom operateri i banke mogu da obrađuju upite, dokumente i podatke klijenata na svojoj infrastrukturi kad je sistem za to podešen. Tokom prvog sastanka provjeravamo tok podataka i da li su za vaše zadatke potrebne spoljne usluge.</p>
+          <h2>Kako vam pomaže lokalni&nbsp;AI</h2>
+          <div>
+            <p>AI asistent pretražuje interna dokumenta, sažima izvještaje i odgovara na pitanja na osnovu vaših podataka.</p>
+            <p>Kad AI radi na vašoj opremi, upiti i odgovori mogu ostati unutar vaše mreže. Provjeravamo kako podaci prolaze kroz sistem i za koje su korake potrebni spoljni servisi.</p>
+          </div>
         </section>
 
         <section id="kako-radimo">
-          <h2>Od prvog razgovora do sistema</h2>
+          <h2>Kako radimo</h2>
           <ol>
-            <li><strong>Krećemo od jednog zadatka.</strong> Pričamo o tome šta želite da AI radi, s kojim podacima i ko će ga koristiti.</li>
-            <li><strong>Isprobavamo ideju.</strong> Za demonstraciju biramo šta ćemo testirati i definišemo mjeru uspjeha.</li>
-            <li><strong>Predlažemo opremu kad vidimo rezultate.</strong> Ako lokalni AI ima smisla, preporučujemo sistem prema modelu, broju korisnika, brzini koja vam treba, prostoru i budžetu.</li>
-            <li><strong>Postavljamo sistem kod vas.</strong> Podešavamo ga za vaš tim i dogovaramo kako ćemo održavati modele i organizovati support.</li>
+            <li><strong>Biramo jedan zadatak.</strong> Recite nam ko će koristiti sistem, s kojim podacima će raditi i kakav rezultat očekujete.</li>
+            <li><strong>Zajedno testiramo sistem.</strong> Mjerimo brzinu i kvalitet odgovora, pa predlažemo opremu koja odgovara obimu posla, prostoru i budžetu.</li>
+            <li><strong>Postavljamo sistem kod vas.</strong> Isporučujemo opremu, podešavamo sistem za vaš tim i održavamo modele.</li>
           </ol>
         </section>
 
         <section id="kontakt">
           <h2>Odakle da krenemo?</h2>
-          <p>Opišite najteži problem koji imate i javićemo vam se u najkraćem roku.</p>
-          <a class="button" href="mailto:luka@calculationcompany.com?subject=Ideja%20za%20lokalni%20AI%20projekat">Pošaljite nam ideju</a>
+          <div>
+            <p>Opišite nam zadatak koji vašem timu oduzima previše vremena.</p>
+            <a class="button" href="mailto:luka@calculationcompany.com?subject=Ideja%20za%20lokalni%20AI%20projekat">Pošaljite nam ideju
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 16 16 2M4 2h12v12"/></svg>
+            </a>
+          </div>
         </section>
-      </main>
-    </div>
-
-    <script>
-      const announcement = document.getElementById('obavjestenje');
-      const dismiss = announcement.querySelector('button');
-      dismiss.addEventListener('click', () => {
-        announcement.hidden = true;
-        document.querySelector('header a').focus({ preventScroll: true });
-      });
-      dismiss.hidden = false;
-    </script>
+      </div>
+    </main>
   </body>
 </html>

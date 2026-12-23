@@ -1,35 +1,29 @@
 html {
-  --announcement-background: #e6effa;
   font-family: 'Space Mono', monospace;
   color: #000;
   background: #fff;
 }
-::selection {
-  color: #000;
-  background-color: #e8e8e8;
-}
-body {
-  margin: 0;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.content {
-  width: calc(min(100%, 72ch) - 2rem);
-  margin: 2rem auto 3rem;
-}
+::selection { color: #000; background: #e8e8e8 }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px }
+body { margin: 0; line-height: 1.6; overflow-wrap: anywhere }
+a { color: inherit; text-decoration: none }
+h1, h2, p, ol { margin: 0 }
+.wrap { width: min(87%, 94rem); margin-inline: auto }
+.front, .hero { display: flex; flex-direction: column }
+.front { min-height: 100vh; min-height: 100svh }
+
 .announcement:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   place-items: center;
-  padding: 0.125rem 1rem;
-  background: var(--announcement-background);
-  font: 0.875rem/1.35 'Space Mono', monospace;
+  padding: .125rem 1rem;
+  background: #e6effa;
+  font-size: .82rem;
+  line-height: 1.35;
   text-align: center;
+  text-wrap: balance;
 }
-.announcement :is(a, button), .button {
-  color: inherit;
-  text-decoration: none;
-}
+.announcement span { white-space: nowrap }
 .announcement button {
   width: 2.75rem;
   height: 2rem;
@@ -40,60 +34,121 @@ body {
   font: 1.5rem/1 'Space Mono', monospace;
   cursor: pointer;
 }
-header {
-  margin-bottom: 2.5rem;
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  color: white;
+  background: #071422;
 }
-header a, .button {
-  display: inline-block;
-  max-width: 100%;
+.landscape, .hero::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
+.landscape { z-index: -2; object-fit: cover; object-position: 74% center }
+.hero::before {
+  content: "";
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 57% 44% at 4% 68%, #021122b8 35%, transparent),
+    linear-gradient(#001020b8, transparent 27%, transparent 68%, #00091170);
+}
+header, nav, .actions, .watch, .contact {
+  display: flex;
+  align-items: center;
+}
+header { justify-content: space-between; padding-block: clamp(1.6rem, 4vh, 4rem) }
 header img {
   display: block;
-  max-width: 100%;
+  width: clamp(9.5rem, 14vw, 13rem);
   height: auto;
+  filter: brightness(0) invert(1);
 }
-h1, h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.25;
-}
+nav { gap: 2.5rem }
+nav a, .watch, .button { font-size: .9375rem }
+.contact, .watch { gap: .65rem }
+nav a:hover, .watch:hover { text-decoration: underline; text-underline-offset: .32em }
+.pitch { margin-top: auto; padding: 5rem 0 clamp(4.5rem, 11svh, 12rem) }
 h1 {
-  font-size: clamp(1.65rem, 5vw, 2.25rem);
+  font-size: clamp(3rem, 4.45vw, 5.1rem);
+  line-height: 1.12;
+  letter-spacing: -.035em;
 }
-h1::after {
-  content: ".";
-  color: var(--announcement-background);
+.pitch p {
+  max-width: 36ch;
+  text-wrap: balance;
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
+  margin: 1.45rem 0 2.1rem;
 }
-section {
-  margin-top: 2.5rem;
-  scroll-margin-top: 1rem;
-}
-ul, ol {
-  padding-inline-start: 1.7rem;
-}
-li + li {
-  margin-top: 0.5rem;
-}
+.actions { gap: 2rem; flex-wrap: wrap }
+.watch { padding-block: .65rem }
 .button {
+  display: inline-flex;
+  align-items: center;
   box-sizing: border-box;
-  padding: 0.625rem 0.875rem;
-  border: 1px solid #000;
-  background-color: #39ff14;
+  max-width: 100%;
+  padding: .9rem 1.3rem;
+  gap: 1.2rem;
+  color: #000;
+  background: #39ff14;
+  font-weight: 700;
   text-align: center;
 }
 @media (hover: hover) {
-  .announcement a:hover {
-    color: #243851;
-  }
-  .announcement a, .button {
-    transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
-  }
-  .button:hover {
-    background-color: #27e80e;
-    box-shadow: 0 2px #000;
-  }
+  .announcement a:hover { color: #243851 }
+  .announcement a, .button { transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease }
+  .button:hover { background: #27e80e; box-shadow: 0 2px #000 }
 }
-:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
+
+.details { max-width: 76rem; padding-block: clamp(2rem, 5vw, 5rem) }
+section {
+  padding-block: clamp(2.75rem, 6vw, 5rem);
+  scroll-margin-top: 1rem;
+  display: grid;
+  grid-template-columns: 4fr 6fr;
+  gap: 7%;
+}
+section + section { border-top: 1px solid #c9cdd1 }
+h2 { font-size: clamp(1.6rem, 2.4vw, 2.35rem); letter-spacing: -.04em; line-height: 1.17 }
+section p, ol { max-width: 61ch }
+section p + p, section .button, li + li { margin-top: 1.35rem }
+ol { padding-left: 2.35rem; list-style: decimal-leading-zero }
+li { padding-left: .6rem }
+li::marker { color: #5d6978 }
+
+@media (max-aspect-ratio: 1/1), (max-width: 780px) {
+  .landscape { object-position: 76% center }
+  .hero::before { background: linear-gradient(#031021b0, transparent 25%, #02101d20 42%, #020c19a8 68%, #020c19ed 98%) }
+  .pitch { padding-bottom: 8svh }
+  .actions { gap: .6rem 1.5rem }
+  section { display: block }
+  h2 { margin-bottom: 1.6rem }
+}
+@media (max-width: 620px) {
+  .wrap { width: calc(100% - 2.75rem) }
+  .announcement:not([hidden]) { font-size: .72rem; padding: .45rem .25rem .45rem .9rem; text-align: left }
+  header { padding-block: 1.6rem }
+  header img { width: 8.6rem }
+  nav a:first-child { display: none }
+  .contact { font-size: .84rem; gap: .4rem }
+  .landscape {
+    height: clamp(16rem, 135% - 27rem, 82%);
+    object-position: 86% center;
+    mask-image: linear-gradient(black 68%, transparent);
+  }
+  .hero::before { background: linear-gradient(#0310219c, transparent 26%, transparent 44%, #071422a8 61%, #071422 82%) }
+  .pitch { padding-block: 9rem 8svh }
+  h1 { font-size: 10.8vw }
+  .pitch p { margin: 1.1rem 0 1.5rem; font-size: .95rem }
+  .actions { gap: .35rem 1.1rem }
+  .button, .watch { font-size: .875rem }
+  .button { gap: .75rem; padding-inline: .85rem }
+}
+@media (max-width: 620px) and (max-height: 735px) {
+  .pitch { padding-block: 7.5rem 5svh }
+  .hero::before { background: linear-gradient(#031021b0, transparent 25%, #07142222 38%, #071422b0 65%) }
+  .pitch p { margin: .9rem 0 1.15rem }
 }

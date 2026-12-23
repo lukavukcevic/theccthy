@@ -147,7 +147,7 @@ li::marker { color: #5d6978 }
   .button, .watch { font-size: .875rem }
   .button { gap: .75rem; padding-inline: .85rem }
 }
-@media (max-width: 620px) and (max-height: 735px) {
+@media (max-width: 620px) and (max-height: 760px) {
   .pitch { padding-block: 7.5rem 5svh }
   .hero::before { background: linear-gradient(#031021b0, transparent 25%, #07142222 38%, #071422b0 65%) }
   .pitch p { margin: .9rem 0 1.15rem }

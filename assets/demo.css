@@ -49,7 +49,7 @@ footer {font-size:12px;border-top:var(--divider);margin-top:40px;padding:20px 0 
 
 /* Controls */
 button,input,select,textarea {border-radius:0}
-button,select,:where(#play) {cursor:pointer;border:var(--border);background:#fff}
+button,select {cursor:pointer;border:var(--border);background:#fff}
 button,:where(#play) {
   display:inline-flex;align-items:center;justify-content:center;
   padding:0 15px;gap:9px;white-space:nowrap;font-size:13px;

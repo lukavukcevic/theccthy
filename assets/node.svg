@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="400" height="220" fill="none">
+  <defs>
+    <pattern id="shade" patternUnits="userSpaceOnUse" width="3" height="3">
+      <rect width="3" height="3" fill="#bacde1"/><path d="M0 0v3" stroke="#526176" stroke-width=".7"/>
+    </pattern>
+    <pattern id="grille" patternUnits="userSpaceOnUse" width="4" height="4">
+      <rect width="4" height="4" fill="#101419"/>
+      <path d="M1 1h1m1 2h1" stroke="#deebf7" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="vent" patternUnits="userSpaceOnUse" width="4" height="4">
+      <path d="M1 0v4" stroke="#111822" stroke-width="2"/>
+    </pattern>
+    <pattern id="shadow" patternUnits="userSpaceOnUse" width="3" height="3">
+      <path d="M0 0v3" stroke="#0c1522" stroke-width=".8"/>
+    </pattern>
+    <g id="drive">
+      <rect x="0" y="0" width="18" height="16" rx="1" fill="#0a0f13"/>
+      <path d="M3 3h12M3 5h12M3 7h12M3 9h12M3 11h12" stroke-width=".6" stroke="#adbdcc"/>
+      <path d="M4 14h3" stroke="#39ff14" stroke-width="1.5"/>
+    </g>
+    <g id="rack" stroke="#080e14" stroke-linejoin="round" stroke-width="1.4">
+      <path d="M0 24l158 47 110-55v7L158 78 0 31z" fill="#0b0f13"/>
+      <path d="M0 0l110-55L268-8 158 47z" fill="#f7fbff"/>
+      <g transform="matrix(1 .29747 0 1 0 0)">
+        <rect width="158" height="26" fill="#f8fcff"/>
+        <path d="M9 0v26M149 0v26M1.8 23.6h145" stroke-width=".8"/>
+        <g stroke-width=".85" fill="#d6e4f4">
+          <circle cx="4.5" cy="5" r="1.5"/><circle cx="4.5" cy="21" r="1.5"/>
+          <circle cx="153.5" cy="5" r="1.5"/><circle cx="153.5" cy="21" r="1.5"/>
+          <use href="#drive" x="13" y="4.5"/><use href="#drive" x="33" y="4.5"/><use href="#drive" x="53" y="4.5"/>
+          <rect x="75" y="4.5" width="43" height="16" fill="url(#grille)"/>
+          <path d="M126 6h9v4h-9zm0 9h9v4h-9z" fill="#151b20"/>
+          <circle cx="142" cy="8" r="3" fill="#39ff14"/>
+          <path d="M140 15h4m-4 3h4" stroke-width="1.6"/>
+        </g>
+      </g>
+      <g transform="matrix(1 -.5 0 1 158 47)">
+        <rect width="110" height="26" fill="url(#shade)"/>
+        <rect x="12" y="6" width="54" height="13" stroke="none" fill="url(#vent)"/>
+        <path d="M5 4v2m0 14v2m99-18v2m0 14v2m-28-10h18m-18 3h18"/>
+        <path d="M0 1h109" stroke="white" stroke-width="1"/>
+      </g>
+    </g>
+    <path id="reg" d="M-4 0h8M0-4v8"/>
+  </defs>
+  <g stroke="#617990" stroke-width=".75">
+    <path d="M-5 49L430 178M-20 119l400 119M-4 190L395-9M81 240L395 83M35 7l400 119" stroke-dasharray="4 5"/>
+    <path d="M47 59v105m284-130v109M209 100v115" stroke-dasharray="2 4"/>
+    <use href="#reg" x="47" y="64"/><use href="#reg" x="47" y="140"/><use href="#reg" x="331" y="125"/><use href="#reg" x="331" y="44"/><use href="#reg" x="209" y="206"/>
+  </g>
+  <g transform="translate(51 66)">
+    <path d="M-6 98l166 50 120-60-165-49z" fill="url(#shadow)"/>
+    <use href="#rack" y="62"/><use href="#rack" y="31"/><use href="#rack"/>
+    <g transform="matrix(1 .29747 1 -.5 0 0)" stroke="#090f16" stroke-width="1">
+      <path d="M0 10h158M0 103h158M7 10v93m144 0V10"/>
+      <path d="M19 20h120v73H19z" stroke-width=".6"/>
+      <path d="M26 24v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29M99 60v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29m3-29v29" stroke-width="1.6"/>
+      <path d="M66 57h26m-13-13v26" stroke-width="6"/>
+      <path d="M9 5h3m134 0h3M9 107h3m134 0h3" stroke-width="2.4"/>
+    </g>
+  </g>
+</svg>

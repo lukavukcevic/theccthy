@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Calculation Company</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="../assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <link rel="alternate" hreflang="en" href="https://calculationcompany.com/">
+    <link rel="alternate" hreflang="sr-Latn" href="https://calculationcompany.com/sr/">
+  </head>
+  <body>
+    <aside class="announcement" id="obavjestenje" aria-label="Najava sistema">
+      <a href="mailto:luka@calculationcompany.com?subject=Upit%20o%20najavljenim%20AI%20sistemima">
+        Pravimo sisteme sa AMD EPYC procesorom, 32–192 GB RAM-a i 3+ grafičke kartice AMD 9070 XT (1,92+ TB/s protoka).
+      </a>
+      <button type="button" aria-label="Zatvori obavještenje" hidden>×</button>
+    </aside>
+
+    <div class="content">
+      <header>
+        <a href="./"><img src="../assets/drawing1.svg" width="176" height="55" alt="The Calculation Company"></a>
+        <a href="../" hreflang="en" lang="en">English</a>
+      </header>
+
+      <main>
+        <h1>Stavite AI kod sebe, u središte zbivanja</h1>
+        <p>Želimo da ubrzamo primjenu superinteligencije širom svijeta a počinjemo baš odavde, iz Crne Gore, sa firmama koje žele da poboljšaju, ubrzaju i olakšaju svoje poslovanje.</p>
+        <p>Prodajemo hardver za lokalni AI, instaliramo sisteme i održavamo modele.</p>
+        <a class="button" href="../demo/">Isprobajte interaktivni demo</a>
+
+        <section>
+          <h2>Lokalna infrastruktura omogućava da</h2>
+          <ul>
+            <li>Pretražite interne dokumente i izdvojite važne uvide iz njih.</li>
+            <li>Imate AI asistente za svakodnevne zadatke.</li>
+            <li>Obrađujete upite na svom sistemu, bez slanja spoljnim servisima.</li>
+          </ul>
+          <p><em>Ponuda zavisi od željenih modela, opreme i potreba poslovanja.</em></p>
+        </section>
+
+        <section>
+          <h2>Niko osim vas ne vidi vaše podatke</h2>
+          <p>Telekom operateri i banke mogu da obrađuju upite, dokumente i podatke klijenata na svojoj infrastrukturi kad je sistem za to podešen. Tokom prvog sastanka provjeravamo tok podataka i da li su za vaše zadatke potrebne spoljne usluge.</p>
+        </section>
+
+        <section id="kako-radimo">
+          <h2>Od prvog razgovora do sistema</h2>
+          <ol>
+            <li><strong>Krećemo od jednog zadatka.</strong> Pričamo o tome šta želite da AI radi, s kojim podacima i ko će ga koristiti.</li>
+            <li><strong>Isprobavamo ideju.</strong> Za demonstraciju biramo šta ćemo testirati i definišemo mjeru uspjeha.</li>
+            <li><strong>Predlažemo opremu kad vidimo rezultate.</strong> Ako lokalni AI ima smisla, preporučujemo sistem prema modelu, broju korisnika, brzini koja vam treba, prostoru i budžetu.</li>
+            <li><strong>Postavljamo sistem kod vas.</strong> Podešavamo ga za vaš tim i dogovaramo kako ćemo održavati modele i organizovati support.</li>
+          </ol>
+        </section>
+
+        <section id="kontakt">
+          <h2>Odakle da krenemo?</h2>
+          <p>Opišite najteži problem koji imate i javićemo vam se u najkraćem roku.</p>
+          <a class="button" href="mailto:luka@calculationcompany.com?subject=Ideja%20za%20lokalni%20AI%20projekat">Pošaljite nam ideju</a>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const announcement = document.getElementById('obavjestenje');
+      const dismiss = announcement.querySelector('button');
+      dismiss.addEventListener('click', () => {
+        announcement.hidden = true;
+        document.querySelector('header a').focus({ preventScroll: true });
+      });
+      dismiss.hidden = false;
+    </script>
+  </body>
+</html>
